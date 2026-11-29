@@ -520,14 +520,15 @@ test('IR-02: production is recognised only from trusted runtime facts; anything 
 });
 test('IR-02: intake function and API stay out of production and email outside production', () => {
   const intake = readFileSync(new URL('../netlify/functions/ops-intake.mjs', import.meta.url), 'utf8');
-  assert.match(intake, /if \(!facts\.isProduction\)/); assert.doesNotMatch(intake, /!process\.env\.CONTEXT/);
+  assert.match(intake, /facts\.supported && !facts\.isProduction/); assert.match(intake, /deployContext !== 'unknown'/); assert.doesNotMatch(intake, /!process\.env\.CONTEXT/);
+  assert.ok(intake.indexOf('getDatabase()') > intake.indexOf('skipped_not_production'), 'intake: no database client before the site/context guard');
   const api = readFileSync(new URL('../netlify/functions/ops-api.mjs', import.meta.url), 'utf8');
   assert.match(api, /if \(!facts\.isProduction\) throw new Error\('Email is turned off outside production'\)/);
   assert.match(api, /filesFor\(facts\.isProduction\)/); assert.match(api, /refused_unknown_site/); assert.match(api, /refused_unsupported_context/);
   // The database client is created only after the guards (R2-02).
   assert.ok(api.indexOf('getDatabase()') > api.indexOf('refused_unsupported_context'), 'no database client before the guard');
   assert.doesNotMatch(api.slice(0, api.indexOf('export default')), /getDatabase\(\)/);
-  assert.match(intake, /checkEnvironment/);
+  assert.match(intake, /checkIntakeEnvironment/);
   assert.match(readFileSync(new URL('../lib/ops/files.mjs', import.meta.url), 'utf8'), /getDeployStore/);
 });
 test('preview sign-in through Netlify team login is preview-only', async () => {
