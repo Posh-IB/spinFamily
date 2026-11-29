@@ -25,3 +25,22 @@ export async function checkEnvironment(sql, facts, nowIso = new Date().toISOStri
   if (marker.kind !== want) return { ok: false, reason: facts.isProduction ? 'production_on_synthetic_database' : 'preview_on_production_data' };
   return { ok: true, kind: marker.kind };
 }
+
+// Form-submission event functions run without deploy metadata: Netlify gives them no deploy context
+// (observed in production on Nov 26, 2026: deployContext "unknown", right site). For intake only:
+//  - a known production context uses the normal check above;
+//  - a known non-production context is refused;
+//  - an unknown context is accepted only if the database already carries the 'production' marker for
+//    this site, written earlier by the production workspace. The marker is never written from here.
+// A preview database forked from production also carries that marker, so a test submission on such a
+// preview lands in that preview's own copy, never in the production database.
+export async function checkIntakeEnvironment(sql, facts) {
+  if (!facts?.rightSite) return { ok: false, reason: 'unknown_site' };
+  if (facts.supported) return facts.isProduction ? checkEnvironment(sql, facts) : { ok: false, reason: 'not_production' };
+  if (facts.deployContext !== 'unknown') return { ok: false, reason: 'unsupported_context' };
+  const marker = (await sql`SELECT kind, site_id FROM ops_environment WHERE singleton`)[0];
+  if (!marker) return { ok: false, reason: 'database_not_marked' };
+  if (marker.site_id !== facts.siteId) return { ok: false, reason: 'database_from_another_site' };
+  if (marker.kind !== 'production') return { ok: false, reason: 'not_production_database' };
+  return { ok: true, kind: 'production', via: 'database_marker' };
+}

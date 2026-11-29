@@ -6,7 +6,7 @@ import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { FOUNDER_EMAIL } from '../lib/ops/core.mjs';
 import { ingestPilotSubmission } from '../lib/ops/records.mjs';
-import { checkEnvironment } from '../lib/ops/environment.mjs';
+import { checkEnvironment, checkIntakeEnvironment } from '../lib/ops/environment.mjs';
 import { SITE_ID } from '../lib/pilot-welcome.mjs';
 import { startDatabase, world as makeWorld, team, barriers, waitForLockWait, COORD, FORM, reviewedParticipant, researchReady, surveyLink } from './helpers/harness.mjs';
 
@@ -600,4 +600,18 @@ test('R3: switching research off closes survey links already sent; withdrawal st
   assert.equal((await w.call('POST', 'public/survey/submit', { token: t2, consent: true, noticeVersion: notice.version, answers: { q4: 3 } })).status, 200);
   w.deps.features = new Set();
   assert.equal((await w.call('POST', 'public/survey/withdraw', { token })).status, 200, 'withdrawal works with research switched off');
+});
+
+test('Intake without deploy context (form events): only a database already marked production for this site', async () => {
+  const unknown = { siteId: SITE_ID, deployContext: 'unknown', rightSite: true, supported: false, isProduction: false };
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, unknown), { ok: false, reason: 'database_not_marked' }, 'never marks a database');
+  assert.equal(await count('ops_environment'), 0);
+  await checkEnvironment(db.sql, { siteId: SITE_ID, deployContext: 'deploy-preview', supported: true, isProduction: false });
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, unknown), { ok: false, reason: 'not_production_database' });
+  await pgdb.reset();
+  await checkEnvironment(db.sql, { siteId: SITE_ID, deployContext: 'production', supported: true, isProduction: true });
+  assert.equal((await checkIntakeEnvironment(db.sql, unknown)).ok, true);
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, { ...unknown, rightSite: false, siteId: 'other' }), { ok: false, reason: 'unknown_site' });
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, { siteId: SITE_ID, deployContext: 'deploy-preview', rightSite: true, supported: true, isProduction: false }), { ok: false, reason: 'not_production' });
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, { ...unknown, deployContext: 'dev' }), { ok: false, reason: 'unsupported_context' });
 });
