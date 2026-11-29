@@ -528,7 +528,7 @@ test('IR-02: intake function and API stay out of production and email outside pr
   // The database client is created only after the guards (R2-02).
   assert.ok(api.indexOf('getDatabase()') > api.indexOf('refused_unsupported_context'), 'no database client before the guard');
   assert.doesNotMatch(api.slice(0, api.indexOf('export default')), /getDatabase\(\)/);
-  assert.match(intake, /checkIntakeEnvironment/);
+  assert.match(intake, /checkIntakeEnvironment/); assert.match(intake, /OPS_INTAKE_PRODUCTION_ENABLED'?\)?\s*\)?\s*=== 'true'|OPS_INTAKE_PRODUCTION_ENABLED\) === 'true'/);
   assert.match(readFileSync(new URL('../lib/ops/files.mjs', import.meta.url), 'utf8'), /getDeployStore/);
 });
 test('preview sign-in through Netlify team login is preview-only', async () => {

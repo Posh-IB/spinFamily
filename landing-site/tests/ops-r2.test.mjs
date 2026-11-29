@@ -602,16 +602,20 @@ test('R3: switching research off closes survey links already sent; withdrawal st
   assert.equal((await w.call('POST', 'public/survey/withdraw', { token })).status, 200, 'withdrawal works with research switched off');
 });
 
-test('Intake without deploy context (form events): only a database already marked production for this site', async () => {
+test('Intake without deploy context (form events): needs the production-only signal AND a database marked production for this site', async () => {
   const unknown = { siteId: SITE_ID, deployContext: 'unknown', rightSite: true, supported: false, isProduction: false };
-  assert.deepEqual(await checkIntakeEnvironment(db.sql, unknown), { ok: false, reason: 'database_not_marked' }, 'never marks a database');
+  const on = { productionEnabled: true };
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, unknown, on), { ok: false, reason: 'database_not_marked' }, 'never marks a database');
   assert.equal(await count('ops_environment'), 0);
   await checkEnvironment(db.sql, { siteId: SITE_ID, deployContext: 'deploy-preview', supported: true, isProduction: false });
-  assert.deepEqual(await checkIntakeEnvironment(db.sql, unknown), { ok: false, reason: 'not_production_database' });
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, unknown, on), { ok: false, reason: 'not_production_database' });
   await pgdb.reset();
   await checkEnvironment(db.sql, { siteId: SITE_ID, deployContext: 'production', supported: true, isProduction: true });
-  assert.equal((await checkIntakeEnvironment(db.sql, unknown)).ok, true);
-  assert.deepEqual(await checkIntakeEnvironment(db.sql, { ...unknown, rightSite: false, siteId: 'other' }), { ok: false, reason: 'unknown_site' });
-  assert.deepEqual(await checkIntakeEnvironment(db.sql, { siteId: SITE_ID, deployContext: 'deploy-preview', rightSite: true, supported: true, isProduction: false }), { ok: false, reason: 'not_production' });
-  assert.deepEqual(await checkIntakeEnvironment(db.sql, { ...unknown, deployContext: 'dev' }), { ok: false, reason: 'unsupported_context' });
+  // A preview database forked from production carries this same marker: without the production-only signal it is refused.
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, unknown), { ok: false, reason: 'production_signal_missing' });
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, unknown, { productionEnabled: 'true' }), { ok: false, reason: 'production_signal_missing' }, 'only a real boolean from the exact string "true"');
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, unknown, on), { ok: true, kind: 'production', via: 'production_signal_and_marker' });
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, { ...unknown, rightSite: false, siteId: 'other' }, on), { ok: false, reason: 'unknown_site' });
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, { siteId: SITE_ID, deployContext: 'deploy-preview', rightSite: true, supported: true, isProduction: false }, on), { ok: false, reason: 'not_production' }, 'a known preview is refused even with the signal');
+  assert.deepEqual(await checkIntakeEnvironment(db.sql, { ...unknown, deployContext: 'dev' }, on), { ok: false, reason: 'unsupported_context' });
 });
