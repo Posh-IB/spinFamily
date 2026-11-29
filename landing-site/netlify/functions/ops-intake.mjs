@@ -7,7 +7,8 @@ import { runtimeFacts, OPS_ORG } from '../../lib/ops/runtime.mjs';
 // Copies each new pilot-form registration into the operations workspace.
 // Runs alongside pilot-welcome; it never sends email and never touches the welcome ledger.
 // Fails closed (IR-02, R2-02): it must be the SpinFamily site, and either Netlify confirms production
-// or (event functions get no deploy context) the database already carries the production marker.
+// or (event functions get no deploy context) BOTH the production-only OPS_INTAKE_PRODUCTION_ENABLED
+// signal and the database's production marker are present.
 // See checkIntakeEnvironment. Nothing is written otherwise.
 export default {
   async formSubmitted(event, context) {
@@ -17,7 +18,9 @@ export default {
       return;
     }
     const db = makeDb(getDatabase().pool);
-    const env = await checkIntakeEnvironment(db.sql, facts);
+    // Production-only signal: set in Netlify for the Production context only, so preview functions never have it.
+    const productionEnabled = (globalThis.Netlify?.env?.get('OPS_INTAKE_PRODUCTION_ENABLED') ?? process.env.OPS_INTAKE_PRODUCTION_ENABLED) === 'true';
+    const env = await checkIntakeEnvironment(db.sql, facts, { productionEnabled });
     if (!env.ok) { console.warn(JSON.stringify({ component: 'ops-intake', state: 'skipped_database_environment', reason: env.reason, deployContext: facts.deployContext })); return; }
     // Netlify's submission id and timestamp are kept only if the event actually carries them; none are invented.
     const meta = {

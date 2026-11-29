@@ -30,17 +30,20 @@ export async function checkEnvironment(sql, facts, nowIso = new Date().toISOStri
 // (observed in production on Nov 26, 2026: deployContext "unknown", right site). For intake only:
 //  - a known production context uses the normal check above;
 //  - a known non-production context is refused;
-//  - an unknown context is accepted only if the database already carries the 'production' marker for
-//    this site, written earlier by the production workspace. The marker is never written from here.
-// A preview database forked from production also carries that marker, so a test submission on such a
-// preview lands in that preview's own copy, never in the production database.
-export async function checkIntakeEnvironment(sql, facts) {
+//  - an unknown context needs BOTH an independent production-only runtime signal and the database marker:
+//      1. OPS_INTAKE_PRODUCTION_ENABLED=true, set in Netlify for the Production context only (Functions scope),
+//         so a preview deploy's functions never see it; and
+//      2. the database already carries the 'production' marker for this site (written by the production
+//         workspace). The marker is never written from here.
+//    A preview database forked from production inherits the marker, so the marker alone is not enough (PR #32 review).
+export async function checkIntakeEnvironment(sql, facts, { productionEnabled = false } = {}) {
   if (!facts?.rightSite) return { ok: false, reason: 'unknown_site' };
   if (facts.supported) return facts.isProduction ? checkEnvironment(sql, facts) : { ok: false, reason: 'not_production' };
   if (facts.deployContext !== 'unknown') return { ok: false, reason: 'unsupported_context' };
+  if (productionEnabled !== true) return { ok: false, reason: 'production_signal_missing' };
   const marker = (await sql`SELECT kind, site_id FROM ops_environment WHERE singleton`)[0];
   if (!marker) return { ok: false, reason: 'database_not_marked' };
   if (marker.site_id !== facts.siteId) return { ok: false, reason: 'database_from_another_site' };
   if (marker.kind !== 'production') return { ok: false, reason: 'not_production_database' };
-  return { ok: true, kind: 'production', via: 'database_marker' };
+  return { ok: true, kind: 'production', via: 'production_signal_and_marker' };
 }
