@@ -11,5 +11,7 @@ https://www.spinfamilyapp.com/* https://spinfamilyapp.com/:splat 301!
 # SpinFamily is a Rootlayer product and uses Rootlayer's privacy policy.
 # 302 (temporary) until that page's final URL is confirmed; switch to 301 after.
 /privacy          https://rootlayer.software/privacy           302
+# Founding recreation partner page (CRC flyer QR). Rewrite keeps the short URL and its query string.
+/recreation       /recreation/index.html                       200
 # Browsers request /favicon.ico at the root
 /favicon.ico      /icons/favicon.ico                           200

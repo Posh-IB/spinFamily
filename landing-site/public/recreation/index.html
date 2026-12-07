@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Founding Recreation Center Partners — SpinFamily</title>
+<meta name="description" content="SpinFamily is inviting a small group of Cincinnati recreation centers to become founding partners. Help the families you serve turn “what should we do tonight?” into a plan.">
+<meta name="theme-color" content="#FFF6E9">
+<link rel="canonical" href="https://spinfamilyapp.com/recreation">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SpinFamily">
+<meta property="og:title" content="Become a Founding Recreation Center Partner — SpinFamily">
+<meta property="og:description" content="Help the families you serve turn “what should we do tonight?” into a two-hour plan in one spin.">
+<meta property="og:url" content="https://spinfamilyapp.com/recreation">
+<meta property="og:image" content="https://spinfamilyapp.com/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/favicon.ico" sizes="any">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/icons/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FFF6E9;--cream-2:#FFEEDB;--paper:#FFFCF7;--navy:#103D53;--spin:#0A536B;--family:#F65355;--heart:#FF4E61;
+  --cta:#D63A47;--cta-hover:#C2303D;--accent-text:#C8323F;--muted:#4A6576;--line:#F0DCC8;
+  --w-home:#F96862;--w-out:#06A8B5;--w-create:#FFAD3F;--w-relax:#7E57C8;--gold:#FFB54C;
+  --radius:22px;--shadow:0 18px 40px -18px rgba(113,59,54,.35),0 2px 6px rgba(113,59,54,.08);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+body{margin:0;font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--navy);background:var(--cream);line-height:1.6;font-size:17px;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--spin)}
+h1,h2,h3{line-height:1.1;letter-spacing:-.025em;margin:0;font-weight:900}
+p{margin:0}
+.wrap{width:min(1160px,100% - 32px);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:8px;background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px;z-index:99}
+.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--spin);outline-offset:3px;border-radius:8px}
+
+.logo{position:relative;display:inline-block;min-height:44px;font-weight:900;font-style:italic;letter-spacing:-.06em;line-height:1;color:var(--spin);text-decoration:none;font-size:30px;padding-top:6px}
+.logo em{color:var(--family);font-style:italic}
+.logo i{position:absolute;color:var(--heart);font-style:normal;font-size:.42em;top:-.05em;left:30%;transform:rotate(14deg)}
+
+.top{position:sticky;top:0;z-index:40;background:rgba(255,246,233,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:68px;justify-content:space-between}
+.top .btn{padding:10px 18px;font-size:15px;min-height:44px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-weight:800;font-size:17px;text-decoration:none;border:0;border-radius:999px;padding:14px 24px;min-height:52px;cursor:pointer;transition:transform .2s var(--ease),background-color .2s,box-shadow .2s}
+.btn-primary{background:var(--cta);color:#fff;box-shadow:0 10px 22px -10px rgba(214,58,71,.7)}
+.btn-primary:hover{background:var(--cta-hover);transform:translateY(-1px)}
+.btn-ghost{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 2px var(--line)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 2px var(--spin)}
+
+.eyebrow{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text);margin-bottom:12px}
+section{padding:72px 0}
+.lead{font-size:19px;color:var(--muted);max-width:58ch}
+
+/* Hero */
+.hero{padding:64px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(38px,5.6vw,62px);margin-bottom:18px}
+.hero h1 span{color:var(--family)}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.badge{display:flex;width:fit-content;align-items:center;gap:8px;background:var(--navy);color:#fff;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;border-radius:999px;margin-bottom:18px}
+.badge b{color:var(--gold)}
+.wheel{width:min(320px,100%);margin-inline:auto;filter:drop-shadow(0 22px 30px rgba(113,59,54,.25))}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.wheel{width:220px}}
+
+/* Steps */
+.alt{background:var(--paper);border-block:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:32px;padding:0;list-style:none}
+.steps li{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:20px}
+.num{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.steps h3{font-size:20px;margin-bottom:6px}
+.steps p{color:var(--muted);font-size:15.5px}
+@media (max-width:860px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* Founding partner */
+.founding{background:var(--navy);color:#fff;border-radius:28px;padding:48px;box-shadow:var(--shadow)}
+.founding .eyebrow{color:var(--gold)}
+.founding h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
+.founding .lead{color:#CFE3EC}
+.perks{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:32px}
+.perk{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px 22px;display:grid;grid-template-columns:14px 1fr;gap:14px}
+.dot{width:14px;height:14px;border-radius:50%;margin-top:6px}
+.perk h3{font-size:19px;margin-bottom:4px}
+.perk p{color:#CFE3EC;font-size:15.5px}
+@media (max-width:760px){.founding{padding:32px 22px}.perks{grid-template-columns:1fr}}
+
+/* Facts + pilot */
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:start}
+.two h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:18px}
+.facts{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.facts li{position:relative;padding-left:30px;font-size:17px}
+.facts li::before{content:"♥";position:absolute;left:0;top:0;color:var(--cta)}
+.pilot{background:var(--cream-2);border-radius:var(--radius);padding:28px}
+.pilot .big{font-weight:900;font-size:40px;color:var(--cta);line-height:1;margin:4px 0 10px}
+.pilot p{color:var(--muted)}
+.pilot p b{color:var(--navy)}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+
+/* Form */
+.apply .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
+.apply h2{font-size:clamp(30px,4vw,44px);margin-bottom:14px}
+.contact-alt{margin-top:22px;font-weight:700}
+.contact-alt a{color:var(--accent-text)}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);position:relative}
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field label,fieldset legend{font-weight:800;font-size:15px}
+.field input,.field select,.field textarea{font:inherit;font-size:16px;color:var(--navy);padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--paper);min-height:50px;width:100%}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--spin);outline:none;box-shadow:0 0 0 3px rgba(10,83,107,.18)}
+.hint{font-size:13px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-size:15.5px}
+.opt input,.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--cta)}
+.check{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;font-size:14px;color:var(--muted);margin:6px 0 20px}
+.check a{color:var(--spin);font-weight:700}
+.hp{position:absolute;left:-9999px}
+.form-msg{margin-top:14px;font-weight:700;font-size:15px}
+.form-msg.ok{color:#1E7A4F}.form-msg.err{color:var(--accent-text)}
+.card .btn{width:100%}
+@media (max-width:860px){.apply .wrap{grid-template-columns:1fr}}
+@media (max-width:520px){.row2{grid-template-columns:1fr}}
+
+/* Family note */
+.family-note{background:#fff;border:1.5px dashed var(--line);border-radius:18px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.family-note p{font-weight:700}
+
+footer{padding:48px 0 40px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+footer nav a{color:var(--navy);font-weight:700;text-decoration:none;font-size:15px}
+footer nav a:hover{text-decoration:underline}
+footer small{color:var(--muted);display:block;margin-top:8px}
+.powered{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 14px 8px 10px;min-height:44px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--navy);text-decoration:none;font-size:14px;font-weight:700}
+.powered:hover{border-color:var(--spin)}
+.powered img{width:28px;height:auto}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="SpinFamily home"><span>Spin</span><em>Family</em><i aria-hidden="true">♥</i></a>
+    <a class="btn btn-primary" href="#apply" data-track="rec_cta_header">Become a partner</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="badge"><b>★</b> Founding partners · Now inviting</div>
+        <span class="eyebrow">For Cincinnati recreation centers</span>
+        <h1>Become a Founding Recreation Center <span>Partner.</span></h1>
+        <p class="lead">Your center already gives families great things to do. SpinFamily helps them actually get out the door. We’re inviting a small group of recreation centers to partner with us first and help shape how SpinFamily works in Cincinnati.</p>
+        <div class="acts">
+          <a class="btn btn-primary" href="#apply" data-track="rec_cta_hero">Start a founding partnership</a>
+          <a class="btn btn-ghost" href="#how">How SpinFamily works</a>
+        </div>
+      </div>
+      <svg class="wheel" viewBox="-100 -100 200 200" role="img" aria-label="The SpinFamily wheel: At Home, Out and About, Creative, Relax and Unwind">
+        <circle r="99" fill="#fff"/>
+        <path d="M0 0 L0 -92 A92 92 0 0 1 92 0 Z" fill="#F96862"/>
+        <path d="M0 0 L92 0 A92 92 0 0 1 0 92 Z" fill="#06A8B5"/>
+        <path d="M0 0 L0 92 A92 92 0 0 1 -92 0 Z" fill="#FFAD3F"/>
+        <path d="M0 0 L-92 0 A92 92 0 0 1 0 -92 Z" fill="#7E57C8"/>
+        <g fill="#fff" font-family="Nunito,sans-serif" font-weight="800" font-size="12" text-anchor="middle">
+          <text x="42" y="-38">At Home</text>
+          <text x="44" y="48">Out &amp;</text><text x="44" y="62">About</text>
+          <text x="-44" y="52">Creative</text>
+          <text x="-44" y="-44">Relax &amp;</text><text x="-44" y="-30">Unwind</text>
+        </g>
+        <circle r="24" fill="#fff"/>
+        <text y="9" text-anchor="middle" font-size="26" fill="#D63A47">♥</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="alt" id="how">
+    <div class="wrap">
+      <span class="eyebrow">How it works for families</span>
+      <h2 style="font-size:clamp(28px,3.4vw,40px)">From “we should do something” to “let’s do it.”</h2>
+      <p class="lead" style="margin-top:12px">After a full day of decisions, “what should we do tonight?” shouldn’t be another job. SpinFamily turns it into a two-hour family plan in one spin.</p>
+      <ol class="steps">
+        <li><div class="num" style="background:var(--w-home)">1</div><h3>Choose</h3><p>Pick who’s helping decide tonight. Kids love getting a turn.</p></li>
+        <li><div class="num" style="background:var(--w-out)">2</div><h3>Spin</h3><p>One spin breaks the indecision loop and picks where tonight starts.</p></li>
+        <li><div class="num" style="background:var(--w-create)">3</div><h3>Plan</h3><p>Get a manageable two-hour evening with the times already worked out.</p></li>
+        <li><div class="num" style="background:var(--w-relax)">4</div><h3>Live it</h3><p>Put the phone down and make the memory. Not feeling it? Spin again.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="founding">
+        <span class="eyebrow">What founding partners do</span>
+        <h2>Partnering with SpinFamily</h2>
+        <p class="lead">Founding partners join first, help decide what we build for recreation centers, and get their programs in front of families as SpinFamily grows.</p>
+        <div class="perks">
+          <div class="perk"><span class="dot" style="background:var(--w-home)"></span><div><h3>Refer families with your own link</h3><p>Your center gets a dedicated pilot link to share with the families you serve, so you can see who joined through you.</p></div></div>
+          <div class="perk"><span class="dot" style="background:var(--w-out)"></span><div><h3>Put your programs on the wheel</h3><p>We’re building local community listings. Founding partners help shape how their programs show up.</p></div></div>
+          <div class="perk"><span class="dot" style="background:var(--w-create)"></span><div><h3>Co-host family nights</h3><p>Run a SpinFamily family night or workshop at your center, built around your space and programs.</p></div></div>
+          <div class="perk"><span class="dot" style="background:var(--w-relax)"></span><div><h3>Share what families tell you</h3><p>Your feedback, and theirs, directly decides what we build next.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap two">
+      <div>
+        <span class="eyebrow">Why it fits your families</span>
+        <h2>Simple for families. Respectful of their privacy.</h2>
+        <ul class="facts">
+          <li>Built for working parents of kids under 10, and the guardians and grandparents raising them too</li>
+          <li>Spinning is free, and no account is needed to try it</li>
+          <li>We never ask for children’s names</li>
+          <li>Cincinnati-founded and building with local families</li>
+        </ul>
+      </div>
+      <div class="pilot">
+        <span class="eyebrow">Family pilot · Now enrolling</span>
+        <div class="big">10–20 families</div>
+        <p><b>Total, across the whole pilot.</b> Spots are limited, and families referred by partner centers are welcome to apply. Pilot families use SpinFamily on real weeknights, get early access to new features and a direct line to the founder.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="apply" id="apply">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Start a founding partnership</span>
+        <h2>Let’s build better family nights together.</h2>
+        <p class="lead">Tell us about your center. Dion Thornton, SpinFamily’s founder, will follow up personally to talk through what a partnership could look like.</p>
+        <p class="contact-alt">Prefer email? <a href="mailto:partnerships@spinfamilyapp.com" data-track="rec_email">partnerships@spinfamilyapp.com</a></p>
+      </div>
+
+      <form class="card" id="partnerForm" name="recreation-partner" method="POST" data-netlify="true" netlify-honeypot="bot_field" action="/thanks.html" novalidate>
+        <input type="hidden" name="form-name" value="recreation-partner">
+        <input type="hidden" name="source" id="srcField" value="direct">
+        <input type="hidden" name="utm_medium" id="medField" value="">
+        <input type="hidden" name="utm_campaign" id="campField" value="">
+        <p class="hp"><label>Leave this empty <input name="bot_field" tabindex="-1" autocomplete="off"></label></p>
+
+        <div class="row2">
+          <div class="field">
+            <label for="pName">Your name</label>
+            <input id="pName" name="contact_name" autocomplete="name" required maxlength="80">
+          </div>
+          <div class="field">
+            <label for="pRole">Your role</label>
+            <input id="pRole" name="role" autocomplete="organization-title" maxlength="80" placeholder="e.g. Center Director">
+          </div>
+        </div>
+        <div class="field">
+          <label for="pOrg">Recreation center or organization</label>
+          <input id="pOrg" name="organization" autocomplete="organization" required maxlength="120">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="pEmail">Work email</label>
+            <input id="pEmail" name="email" type="email" autocomplete="email" required maxlength="120">
+          </div>
+          <div class="field">
+            <label for="pPhone">Phone <span class="hint">(optional)</span></label>
+            <input id="pPhone" name="phone" type="tel" autocomplete="tel" maxlength="30">
+          </div>
+        </div>
+        <fieldset>
+          <legend>What interests you? <span class="hint">(choose any)</span></legend>
+          <div class="opts">
+            <label class="opt"><input type="checkbox" name="interest_refer" value="yes"> <span>Referring families with our own link</span></label>
+            <label class="opt"><input type="checkbox" name="interest_programs" value="yes"> <span>Putting our programs on the wheel</span></label>
+            <label class="opt"><input type="checkbox" name="interest_family_nights" value="yes"> <span>Co-hosting family nights or workshops</span></label>
+            <label class="opt"><input type="checkbox" name="interest_feedback" value="yes"> <span>Sharing feedback from our families</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="pMsg">Anything else? <span class="hint">(optional)</span></label>
+          <textarea id="pMsg" name="message" maxlength="1000"></textarea>
+        </div>
+        <label class="check"><input type="checkbox" name="partner_consent" value="yes" required> <span>SpinFamily may contact me about a recreation center partnership. See our <a href="/privacy" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+        <button class="btn btn-primary" type="submit">Start a founding partnership</button>
+        <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="family-note">
+        <p>Are you a parent or guardian? You can join the family pilot too.</p>
+        <a class="btn btn-ghost" id="familyLink" href="/?ref=recreation#pilot" data-track="rec_to_family_pilot">Join the family pilot</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="/" aria-label="SpinFamily home"><span>Spin</span><em>Family</em><i aria-hidden="true">♥</i></a>
+      <small>We make it easy to take it easy with family.</small>
+      <a class="powered" href="https://rootlayer.software/" target="_blank" rel="noopener" data-track="powered_by_rootlayer"><img src="/img/rootlayer-mark.png" width="28" height="27" alt=""><span>Powered by <b>Rootlayer Software</b></span></a>
+      <small>SpinFamily is a Rootlayer product. © <span id="yr">2026</span> Rootlayer Software LLC. All rights reserved.</small>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">SpinFamily home</a>
+      <a href="/#how">How it works</a>
+      <a href="/#pilot">Family pilot</a>
+      <a href="/privacy">Privacy policy</a>
+      <a href="mailto:partnerships@spinfamilyapp.com">partnerships@spinfamilyapp.com</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  document.getElementById('yr').textContent=new Date().getFullYear();
+  function track(name,props){try{if(window.plausible)window.plausible(name,{props:props||{}});if(window.gtag)window.gtag('event',name,props||{});}catch(e){}}
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-track]');if(a)track(a.getAttribute('data-track'));});
+
+  /* Campaign attribution: the CRC flyer QR uses ?utm_source=crc&utm_medium=print&utm_campaign=crc_vendor_fair_2027.
+     Values are cleaned to [A-Za-z0-9_-], capped at 40 chars, and carried into the form and the family pilot link. */
+  function clean(v){return (v||'').replace(/[^\w-]/g,'').slice(0,40);}
+  var q=new URLSearchParams(location.search);
+  var src=clean(q.get('ref')||q.get('utm_source')),med=clean(q.get('utm_medium')),camp=clean(q.get('utm_campaign'));
+  function setAttribution(){if(src)document.getElementById('srcField').value=src;document.getElementById('medField').value=med;document.getElementById('campField').value=camp;}
+  setAttribution();
+  document.getElementById('familyLink').href='/?ref='+(src?src:'recreation')+'#pilot';
+  track('rec_page_view',{source:src||'direct',campaign:camp||'none'});
+
+  /* Partner form: Netlify Forms in production; clearly labeled preview mode elsewhere */
+  var form=document.getElementById('partnerForm'),msg=document.getElementById('formMsg');
+  var live=/(^|\.)spinfamilyapp\.com$/.test(location.hostname);
+  form.addEventListener('submit',function(e){
+    e.preventDefault();msg.className='form-msg';msg.textContent='';
+    if(!form.checkValidity()){var bad=form.querySelector(':invalid');msg.className='form-msg err';msg.textContent=bad&&bad.type==='checkbox'?'Please check the box so we can contact you about a partnership.':'Please add your name, your center or organization, and a valid email.';if(bad)bad.focus();return;}
+    if(!live){msg.className='form-msg ok';msg.textContent='Preview mode: the form works, but nothing is sent from this preview. It goes live on spinfamilyapp.com.';track('rec_submit_preview');return;}
+    var b=form.querySelector('button[type=submit]');b.disabled=true;b.textContent='Sending…';
+    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()})
+      .then(function(r){if(!r.ok)throw new Error(r.status);form.reset();setAttribution();msg.className='form-msg ok';msg.textContent='Thank you! Dion will be in touch soon about a founding partnership.';track('rec_submit_ok',{source:src||'direct',campaign:camp||'none'});})
+      .catch(function(){msg.className='form-msg err';msg.textContent='That didn’t go through. Please try again, or email partnerships@spinfamilyapp.com.';track('rec_submit_error');})
+      .then(function(){b.disabled=false;b.textContent='Start a founding partnership';});
+  });
+})();
+</script>
+</body>
+</html>
