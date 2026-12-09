@@ -1,0 +1,10 @@
+browser-account-isolation.cjs exit=0 :: ACCOUNT ISOLATION PASS 320,390,768,1440
+browser-account-nav.cjs exit=0 :: FREE ACCOUNT ENTRY/VALIDATION BROWSER PASS 1440
+browser-activity-art.cjs exit=0 :: INDIVIDUAL ART BROWSER PASS {"browser":"158.0.8127.107","base":"http://127.0.0.1:4317/","r
+browser-friction-first.cjs exit=0 :: FRICTION-FIRST BROWSER PASS [{"width":320,"swap":"pass","guided":"pass","share":"pass","pl
+browser-gdr-lifecycle.cjs exit=0 :: GDR LIFECYCLE PASS 320,390,768,1440
+browser-history.cjs exit=0 :: HISTORY VISUAL FIXTURE PASS 1440
+browser-logout-state.cjs exit=0 :: REJECTED / UNKNOWN / SUCCESSFUL LOGOUT PASS 1440
+browser-participant-wheel.cjs exit=0 :: PARTICIPANT / WHEEL / ANONYMOUS BROWSER PASS 1440 { horz: 0, vert: 0, overflow: 0 }
+browser-release-integration.cjs exit=0 :: {"local":[{"width":320,"status":"passed","scope":"UI fixture; actual Identity and PostgreS
+browser-tomorrow.cjs exit=0 :: TOMORROW VISUAL FIXTURE PASS 1440

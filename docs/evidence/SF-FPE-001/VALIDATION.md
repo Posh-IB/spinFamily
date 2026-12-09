@@ -1,6 +1,25 @@
 # SF-FPE-001 — Validation
 
+> **Updated for SF-FPE-002 (code `3a04ff3`).** Current totals: **121/121** unit + DB tests on disposable PostgreSQL, and **10/10 browser suites at 320/390/768/1440**. GDR reproductions and their outcomes are in `GIDEON_REVIEW_RESPONSE.md` and `sf-fpe-002/`. The sections below record the original SF-FPE-001 run (`99fa6fd`) except where marked.
+
 Everything here is **local and synthetic**: guest state, mocked household fixtures, and a disposable PostgreSQL 16 cluster on 127.0.0.1. No hosted environment, real account, real parent data, email, Stripe call or production database was used. **Hosted authenticated validation: NOT RUN.**
+
+## SF-FPE-002 additions
+
+| Suite | Result |
+|---|---|
+| `gdr-engine` | 11/11 (was 3/11 before the fixes) |
+| `gdr-revisions-postgres`, `gdr-consent-postgres` | pass (both failed before) |
+| `plan-history-v2` | +1 test (persisted constraints) |
+| `browser-account-isolation` | pass at 320/390/768/1440 (failed before) |
+| `browser-gdr-lifecycle` | pass at 320/390/768/1440 |
+| Existing browser suites at 320/390/768/1440 via `QA_WIDTHS` | all pass |
+| Undersized visible tap targets | 0 (was 2) |
+
+Existing tests that changed in SF-FPE-002 (none disabled):
+- `plan-revisions-postgres`: `acceptedPlans` now expects 2 (legacy + one logical plan); the old 3 was the GDR-005 defect.
+- `product-events-postgres`: sets the activation flag and expects the new `available` / `revoked` / `deletedEvents` fields.
+- `family-fit` / `browser-friction-first`: the save payload now includes `startAt` (GDR-006); cards assert the separate Category / Where labels.
 
 ## Automated results (candidate)
 
@@ -31,7 +50,7 @@ New test files: `family-fit` (25), `plan-history-v2` (6), `plan-revisions-postgr
 
 | Measure | Baseline | Candidate |
 |---|---|---|
-| SPIN TONIGHT top at 390 px | 1086 px (below first screen) | 691 px (visible) |
+| SPIN TONIGHT top at 390 px | 1086 px (below first screen) | 691 px (visible); 677 px after SF-FPE-002, with Adjust plan also on the first screen |
 | Visible without scrolling at 320 / 390 / 768 / 1440 | no / no / no / yes | yes / yes / yes / yes |
 | Words before SPIN at 390 | 78 | 49 |
 | Deliberate actions to first plan | 1 | 1 |
@@ -69,7 +88,7 @@ New test files: `family-fit` (25), `plan-history-v2` (6), `plan-revisions-postgr
 
 - `20261209080000_product_intelligence.sql` and `20261209090000_plan_revisions.sql` are additive (`IF NOT EXISTS`) and re-runnable (tested). Existing rows are untouched, and legacy v1 rows read alongside v2 (tested).
 - **Rollback:** the app ignores the new column and table if the code is reverted. To roll back the schema, drop `saved_plans.superseded_by`, the `saved_plans_superseded_not_self` constraint, `product_events` and `households.analytics_opt_in` (destructive to those new data only). Netlify takes an on-publish DB snapshot for production deploys.
-- Nothing was run against preview or production databases.
+- **Corrected statement (SF-FPE-002):** candidate migrations are applied automatically by Netlify, only to the isolated preview database branch `feature/sf-fpe-001-friction-first`, on each PR #34 deploy (receipts in `GIDEON_REVIEW_RESPONSE.md`). They were executed locally against disposable PostgreSQL and have never been applied to the `production` branch. No data was written to the preview database by this work.
 
 ## Billing
 
@@ -77,7 +96,7 @@ $7/$75 remain in source and pass the pricing test. No Stripe code, config, keys 
 
 ## Limitations
 
-- No hosted (Netlify preview) run, so real Identity, the preview DB and SSO-protected deploys were not exercised.
-- The analytics consent toggle UI was exercised only on the "service unavailable" path in the browser. Server behaviour is fully tested.
+- No hosted authenticated run: real Identity and preview DB writes were not exercised (creating hosted identities was not authorized). The preview deploy metadata and migration receipts were verified read-only.
+- ~~Consent toggle UI exercised only when unavailable~~ — resolved in SF-FPE-002: `browser-gdr-lifecycle` covers opt-in, ingestion, failed and confirmed revocation, retry, and the not-activated state.
 - System Chrome 158 was used instead of Playwright's bundled Chromium, and the font fallback was used (fonts blocked).
 - No parent took part. No efficacy, relief, retention or conversion claim is made.

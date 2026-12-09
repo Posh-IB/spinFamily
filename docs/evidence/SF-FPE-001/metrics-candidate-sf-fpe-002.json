@@ -1,0 +1,62 @@
+{
+ "320": {
+  "spinButtonTop": 710,
+  "spinVisibleWithoutScroll": true,
+  "wordsBeforeSpin": 56,
+  "horizontalOverflow": false,
+  "visibleTargetsUnder44px": 0,
+  "msSpinToPlan": 2881,
+  "clicksToFirstPlan": 1,
+  "planCards": 4,
+  "replaceControlsOnPlan": 4,
+  "pageErrors": [
+   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ "390": {
+  "spinButtonTop": 677,
+  "spinVisibleWithoutScroll": true,
+  "wordsBeforeSpin": 56,
+  "horizontalOverflow": false,
+  "visibleTargetsUnder44px": 0,
+  "msSpinToPlan": 2885,
+  "clicksToFirstPlan": 1,
+  "planCards": 4,
+  "replaceControlsOnPlan": 4,
+  "pageErrors": [
+   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ "768": {
+  "spinButtonTop": 677,
+  "spinVisibleWithoutScroll": true,
+  "wordsBeforeSpin": 80,
+  "horizontalOverflow": false,
+  "visibleTargetsUnder44px": 0,
+  "msSpinToPlan": 2872,
+  "clicksToFirstPlan": 1,
+  "planCards": 4,
+  "replaceControlsOnPlan": 4,
+  "pageErrors": [
+   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ },
+ "1440": {
+  "spinButtonTop": 685,
+  "spinVisibleWithoutScroll": true,
+  "wordsBeforeSpin": 60,
+  "horizontalOverflow": false,
+  "visibleTargetsUnder44px": 0,
+  "msSpinToPlan": 2866,
+  "clicksToFirstPlan": 1,
+  "planCards": 4,
+  "replaceControlsOnPlan": 4,
+  "pageErrors": [
+   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ }
+}

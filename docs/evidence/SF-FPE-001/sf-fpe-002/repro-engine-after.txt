@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: GDR-002 normalization is idempotent for every constraint
+ok 1 - GDR-002 normalization is idempotent for every constraint
+  ---
+  duration_ms: 1.2457
+  type: 'test'
+  ...
+# Subtest: GDR-002 replacement candidates keep Free only, energy, setting, age and duration
+ok 2 - GDR-002 replacement candidates keep Free only, energy, setting, age and duration
+  ---
+  duration_ms: 10.947747
+  type: 'test'
+  ...
+# Subtest: GDR-002 budget maximum survives replacement
+ok 3 - GDR-002 budget maximum survives replacement
+  ---
+  duration_ms: 10.889793
+  type: 'test'
+  ...
+# Subtest: GDR-002 applyReplacement re-validates and refuses an ineligible activity
+ok 4 - GDR-002 applyReplacement re-validates and refuses an ineligible activity
+  ---
+  duration_ms: 0.552274
+  type: 'test'
+  ...
+# Subtest: GDR-002 undo restores the exact constrained plan and Plan B keeps prior hard constraints
+ok 5 - GDR-002 undo restores the exact constrained plan and Plan B keeps prior hard constraints
+  ---
+  duration_ms: 0.790564
+  type: 'test'
+  ...
+# Subtest: GDR-003 wheel only offers categories that can assemble a COMPLETE plan
+ok 6 - GDR-003 wheel only offers categories that can assemble a COMPLETE plan
+  ---
+  duration_ms: 0.263234
+  type: 'test'
+  ...
+# Subtest: GDR-003 every offered anchor builds, for quick and guided, with exclusions
+ok 7 - GDR-003 every offered anchor builds, for quick and guided, with exclusions
+  ---
+  duration_ms: 12.706043
+  type: 'test'
+  ...
+# Subtest: GDR-006 Plan B keeps the scheduled start unless the parent changes it
+ok 8 - GDR-006 Plan B keeps the scheduled start unless the parent changes it
+  ---
+  duration_ms: 2.330739
+  type: 'test'
+  ...
+# Subtest: GDR-006 save payload always persists the scheduled start
+ok 9 - GDR-006 save payload always persists the scheduled start
+  ---
+  duration_ms: 6.439987
+  type: 'test'
+  ...
+# Subtest: GDR-006 midnight and DST transitions keep real-minute durations through Plan B
+ok 10 - GDR-006 midnight and DST transitions keep real-minute durations through Plan B
+  ---
+  duration_ms: 0.73275
+  type: 'test'
+  ...
+# Subtest: UX time-of-day: late evenings avoid park and bike ride when an alternative exists
+ok 11 - UX time-of-day: late evenings avoid park and bike ride when an alternative exists
+  ---
+  duration_ms: 36.070011
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127.362528
