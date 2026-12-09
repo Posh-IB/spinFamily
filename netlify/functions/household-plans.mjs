@@ -10,7 +10,7 @@ const fail=(reason,status)=>response({error:reason},status);
 const selectRecords=async(db,id,cursor=null)=>{
  const params=[id];let after='';
  if(cursor){params.push(cursor.createdAt,cursor.id);after=' AND (created_at, id) < ($2::timestamptz, $3::uuid)';}
- const rows=(await db.query(`SELECT id,client_plan_id,plan_data,created_at,completed_at,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_created_at FROM saved_plans WHERE household_id=$1 AND client_plan_id IS NOT NULL`+after+' ORDER BY created_at DESC,id DESC LIMIT '+(HISTORY_PAGE_SIZE+1),params)).rows;
+ const rows=(await db.query(`SELECT id,client_plan_id,plan_data,created_at,completed_at,superseded_by,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_created_at FROM saved_plans WHERE household_id=$1 AND client_plan_id IS NOT NULL`+after+' ORDER BY created_at DESC,id DESC LIMIT '+(HISTORY_PAGE_SIZE+1),params)).rows;
  const hasMore=rows.length>HISTORY_PAGE_SIZE,page=rows.slice(0,HISTORY_PAGE_SIZE);
  return {rows:page,nextCursor:hasMore?encodeCursor(page.at(-1)):null};
 };
@@ -39,9 +39,9 @@ export default async function handler(req){
  }
  if(req.method==='POST'){
   const size=Number(req.headers.get('content-length')||0);
-  if(size>4096)return fail('payload_too_large',413);
+  if(size>6144)return fail('payload_too_large',413);
   const raw=await req.text();
-  if(raw.length>4096)return fail('payload_too_large',413);
+  if(raw.length>6144)return fail('payload_too_large',413);
   try{data=JSON.parse(raw);}catch{return fail('invalid_json',400);}
   if(!data||typeof data!=='object'||Array.isArray(data))return fail('invalid_request',400);
   if(!['accept','complete','delete'].includes(data.action))return fail('invalid_action',400);
@@ -72,16 +72,25 @@ export default async function handler(req){
    }else{
     const count=(await db.query('SELECT count(*)::int AS n FROM saved_plans WHERE household_id=$1 AND client_plan_id IS NOT NULL',[hh.id])).rows[0].n;
     if(count>=HISTORY_HARD_CAP)return fail('history_capacity_reached',409);
+    if(p.revisionOf){
+     // Optimistic check: only an open, not-yet-replaced plan of THIS household can be revised.
+     const prior=(await db.query('SELECT completed_at,superseded_by FROM saved_plans WHERE household_id=$1 AND client_plan_id=$2 FOR UPDATE',[hh.id,p.revisionOf])).rows[0];
+     if(!prior)return fail('revision_not_found',404);
+     if(prior.completed_at)return fail('plan_already_completed',409);
+     if(prior.superseded_by)return fail('stale_revision',409);
+    }
     await db.query('INSERT INTO saved_plans(household_id,client_plan_id,plan_data) VALUES($1,$2,$3::jsonb)',[hh.id,p.id,JSON.stringify(p.plan)]);
+    if(p.revisionOf)await db.query('UPDATE saved_plans SET superseded_by=$3 WHERE household_id=$1 AND client_plan_id=$2 AND superseded_by IS NULL AND completed_at IS NULL',[hh.id,p.revisionOf,p.id]);
    }
    if(!hh.history_timezone)await db.query('UPDATE households SET history_timezone=$2 WHERE id=$1',[hh.id,p.timezone]);
   }
   if(data.action==='complete'){
    // A completion is a separate caregiver action. Timestamp is server-owned.
-   const updated=await db.query("UPDATE saved_plans SET completed_at=now(),completion_source='explicit_caregiver' WHERE household_id=$1 AND client_plan_id=$2 AND completed_at IS NULL RETURNING id",[hh.id,data.id]);
+   const updated=await db.query("UPDATE saved_plans SET completed_at=now(),completion_source='explicit_caregiver' WHERE household_id=$1 AND client_plan_id=$2 AND completed_at IS NULL AND superseded_by IS NULL RETURNING id",[hh.id,data.id]);
    if(!updated.rowCount){
-    const existing=(await db.query('SELECT id FROM saved_plans WHERE household_id=$1 AND client_plan_id=$2',[hh.id,data.id])).rows[0];
+    const existing=(await db.query('SELECT id,superseded_by,completed_at FROM saved_plans WHERE household_id=$1 AND client_plan_id=$2',[hh.id,data.id])).rows[0];
     if(!existing)return fail('acceptance_required',404);
+    if(existing.superseded_by&&!existing.completed_at)return fail('plan_superseded',409);
    }
   }
   if(data.action==='delete'){
