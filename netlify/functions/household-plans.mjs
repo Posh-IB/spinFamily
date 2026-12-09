@@ -10,13 +10,14 @@ const fail=(reason,status)=>response({error:reason},status);
 const selectRecords=async(db,id,cursor=null)=>{
  const params=[id];let after='';
  if(cursor){params.push(cursor.createdAt,cursor.id);after=' AND (created_at, id) < ($2::timestamptz, $3::uuid)';}
- const rows=(await db.query(`SELECT id,client_plan_id,plan_data,created_at,completed_at,superseded_by,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_created_at FROM saved_plans WHERE household_id=$1 AND client_plan_id IS NOT NULL`+after+' ORDER BY created_at DESC,id DESC LIMIT '+(HISTORY_PAGE_SIZE+1),params)).rows;
+ const rows=(await db.query(`SELECT id,client_plan_id,plan_data,created_at,completed_at,superseded_by,plan_lineage_id,revision_number,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_created_at FROM saved_plans WHERE household_id=$1 AND client_plan_id IS NOT NULL`+after+' ORDER BY created_at DESC,id DESC LIMIT '+(HISTORY_PAGE_SIZE+1),params)).rows;
  const hasMore=rows.length>HISTORY_PAGE_SIZE,page=rows.slice(0,HISTORY_PAGE_SIZE);
  return {rows:page,nextCursor:hasMore?encodeCursor(page.at(-1)):null};
 };
 const aggregateProgress=async(db,id,timezone)=>{
  const rows=(await db.query("SELECT (completed_at AT TIME ZONE $2)::date::text AS day FROM saved_plans WHERE household_id=$1 AND client_plan_id IS NOT NULL AND completed_at IS NOT NULL AND completion_source='explicit_caregiver' GROUP BY day ORDER BY day ASC",[id,timezone])).rows;
- const totals=(await db.query('SELECT count(*)::int AS accepted,count(completed_at)::int AS completed FROM saved_plans WHERE household_id=$1 AND client_plan_id IS NOT NULL',[id])).rows[0];
+ // GDR-005: metrics count logical plans; revisions of one plan count once.
+ const totals=(await db.query('SELECT count(DISTINCT COALESCE(plan_lineage_id,client_plan_id))::int AS accepted,count(DISTINCT COALESCE(plan_lineage_id,client_plan_id)) FILTER (WHERE completed_at IS NOT NULL)::int AS completed FROM saved_plans WHERE household_id=$1 AND client_plan_id IS NOT NULL',[id])).rows[0];
  const days=rows.map(r=>typeof r.day==='string'?r.day:new Date(r.day).toISOString().slice(0,10));
  const today=historyPolicy.localDay(new Date(),timezone),dayNum=d=>Date.parse(d+'T00:00:00Z')/86400000;
  let longest=0,run=0,prev=null;
@@ -72,14 +73,16 @@ export default async function handler(req){
    }else{
     const count=(await db.query('SELECT count(*)::int AS n FROM saved_plans WHERE household_id=$1 AND client_plan_id IS NOT NULL',[hh.id])).rows[0].n;
     if(count>=HISTORY_HARD_CAP)return fail('history_capacity_reached',409);
+    let lineage=null;
     if(p.revisionOf){
      // Optimistic check: only an open, not-yet-replaced plan of THIS household can be revised.
-     const prior=(await db.query('SELECT completed_at,superseded_by FROM saved_plans WHERE household_id=$1 AND client_plan_id=$2 FOR UPDATE',[hh.id,p.revisionOf])).rows[0];
+     const prior=(await db.query('SELECT completed_at,superseded_by,COALESCE(plan_lineage_id,client_plan_id) AS lineage,COALESCE(revision_number,1) AS revision FROM saved_plans WHERE household_id=$1 AND client_plan_id=$2 FOR UPDATE',[hh.id,p.revisionOf])).rows[0];
      if(!prior)return fail('revision_not_found',404);
      if(prior.completed_at)return fail('plan_already_completed',409);
      if(prior.superseded_by)return fail('stale_revision',409);
+     lineage={id:prior.lineage,revision:Number(prior.revision)+1};
     }
-    await db.query('INSERT INTO saved_plans(household_id,client_plan_id,plan_data) VALUES($1,$2,$3::jsonb)',[hh.id,p.id,JSON.stringify(p.plan)]);
+    await db.query('INSERT INTO saved_plans(household_id,client_plan_id,plan_data,plan_lineage_id,revision_number) VALUES($1,$2,$3::jsonb,$4,$5)',[hh.id,p.id,JSON.stringify(p.plan),lineage?.id||null,lineage?.revision||null]);
     if(p.revisionOf)await db.query('UPDATE saved_plans SET superseded_by=$3 WHERE household_id=$1 AND client_plan_id=$2 AND superseded_by IS NULL AND completed_at IS NULL',[hh.id,p.revisionOf,p.id]);
    }
    if(!hh.history_timezone)await db.query('UPDATE households SET history_timezone=$2 WHERE id=$1',[hh.id,p.timezone]);
@@ -94,7 +97,9 @@ export default async function handler(req){
    }
   }
   if(data.action==='delete'){
-   const deleted=await db.query('DELETE FROM saved_plans WHERE household_id=$1 AND client_plan_id=$2 RETURNING id',[hh.id,data.id]);
+   // GDR-005: deleting any revision deletes the whole logical plan (every revision), so no
+   // predecessor or successor is left pointing at a missing row. Scoped to the caller's household.
+   const deleted=await db.query('DELETE FROM saved_plans WHERE household_id=$1 AND COALESCE(plan_lineage_id,client_plan_id)=(SELECT COALESCE(plan_lineage_id,client_plan_id) FROM saved_plans WHERE household_id=$1 AND client_plan_id=$2) RETURNING id',[hh.id,data.id]);
    if(!deleted.rowCount)return fail('record_not_found',404);
   }
   const page=await selectRecords(db,hh.id);

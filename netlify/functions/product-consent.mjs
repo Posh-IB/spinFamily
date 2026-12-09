@@ -1,5 +1,6 @@
 import {getUser} from '@netlify/identity';
 import security from '../../lib/request-security.cjs';
+import policy from '../../lib/product-events.cjs';
 import {transaction} from '../../server/database.mjs';
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store'}});
 export default async function handler(request){
@@ -8,7 +9,9 @@ export default async function handler(request){
  let user;try{user=await getUser();}catch{return reply({error:'authentication_unavailable'},503);}
  if(!user?.id)return reply({error:'authentication_required'},401);
  let enabled;
+ const live=policy.activated();
  if(request.method==='POST'){
+  if(!live)return reply({error:'analytics_not_activated'},503);
   if(!(request.headers.get('content-type')||'').startsWith('application/json'))return reply({error:'invalid_content_type'},415);
   if(Number(request.headers.get('content-length')||0)>128)return reply({error:'invalid_payload'},422);
   let raw;try{raw=await request.text();}catch{return reply({error:'invalid_payload'},422);}
@@ -17,15 +20,20 @@ export default async function handler(request){
   if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==1||typeof data.enabled!=='boolean')return reply({error:'invalid_payload'},422);
   enabled=data.enabled;
  }
+ if(!live)return reply({enabled:false,available:false});
  try{return await transaction(async db=>{
   const row=(await db.query('SELECT id,analytics_opt_in FROM households WHERE owner_subject=$1 FOR UPDATE',[user.id])).rows[0];
-  if(!row)return reply({enabled:false});
   if(request.method==='POST'){
+   // No household: opting in is refused explicitly; opting out is confirmed (nothing to delete).
+   if(!row)return enabled?reply({error:'household_required'},409):reply({enabled:false,available:true,revoked:true,deletedEvents:0});
    await db.query('UPDATE households SET analytics_opt_in=$2 WHERE id=$1',[row.id,enabled]);
-   if(!enabled)await db.query('DELETE FROM product_events WHERE household_id=$1',[row.id]);
-   return reply({enabled});
+   if(!enabled){
+    const removed=await db.query('DELETE FROM product_events WHERE household_id=$1',[row.id]);
+    return reply({enabled:false,available:true,revoked:true,deletedEvents:removed.rowCount});
+   }
+   return reply({enabled:true,available:true});
   }
-  return reply({enabled:row.analytics_opt_in===true});
+  return reply({enabled:row?.analytics_opt_in===true,available:true});
  });}catch{return reply({error:'analytics_unavailable'},503);}
 }
 export const config={path:'/api/product/consent',method:['GET','POST']};

@@ -49,3 +49,10 @@ test('serialized records expose supersededBy without internal row ids',()=>{
  const s=serializeRecord({id:77,client_plan_id:id,created_at:'2026-12-09T00:00:00Z',completed_at:null,superseded_by:prev,plan_data:{schemaVersion:2}});
  assert.equal(s.supersededBy,prev);assert.equal(s.id,id);assert.ok(!Object.values(s).includes(77));
 });
+test('GDR-002 v2 persists guided hard constraints as bounded enumerations only',()=>{
+ const ok=validateAcceptance({...guided,constraints:{energy:'low',setting:'home',budgetMaxCents:0}});
+ assert.equal(ok.ok,true);assert.deepEqual(ok.plan.constraints,{energy:'low',setting:'home',budgetMaxCents:0});
+ for(const c of [{},{energy:'turbo'},{setting:'moon'},{budgetMaxCents:-1},{budgetMaxCents:1.5},{ageBand:'0-4'},{energy:'low',note:'x'}])
+  assert.equal(validateAcceptance({...guided,constraints:c}).ok,false,JSON.stringify(c));
+ assert.equal(validateAcceptance({...guided,mode:'quick',windowMinutes:120,activities:[{name:'Play a board game',category:'family',durationMinutes:45},{name:'Quiet reading',category:'selfcare',durationMinutes:30},{name:'Early bedtime routine',category:'selfcare',durationMinutes:45}],constraints:{energy:'low'}}).ok,false,'quick plans carry no constraints');
+});

@@ -3,6 +3,7 @@ const {test,mock}=require('node:test'),assert=require('node:assert/strict'),fs=r
 const {randomUUID}=require('node:crypto');
 const url=process.env.DATABASE_TEST_URL;
 test('PostgreSQL product events: off by default, consent, idempotency, isolation, opt-out purge, rate limit, retention, deletion',{skip:!url},async()=>{
+ process.env.SPINFAMILY_PRODUCT_ANALYTICS='enabled'; // explicit activation (GDR-004)
  const {Pool}=require('pg');const admin=new Pool({connectionString:url});
  const schema='events_'+randomUUID().replaceAll('-','');await admin.query('CREATE SCHEMA '+schema);
  const scopedUrl=new URL(url);scopedUrl.searchParams.set('options','-c search_path='+schema);
@@ -22,7 +23,7 @@ test('PostgreSQL product events: off by default, consent, idempotency, isolation
   user={id:'ev_b'};await plans(req('/api/household/plans'));
   user={id:'ev_a'};
   const batch=()=>({sessionId:randomUUID(),events:[{eventId:randomUUID(),name:'wheel_spun',screen:'home',flow:'guided'},{eventId:randomUUID(),name:'plan_share_requested',screen:'home',shareKind:'copy'}]});
-  assert.deepEqual(await (await consent(req('/api/product/consent'))).json(),{enabled:false},'off by default');
+  assert.deepEqual(await (await consent(req('/api/product/consent'))).json(),{enabled:false,available:true},'off by default');
   const off=await events(req('/api/product/events',batch()));assert.equal(off.status,403);assert.equal((await off.json()).error,'analytics_opt_in_required');
   assert.equal((await events(req('/api/product/events',batch(),'https://evil.example'))).status,403,'cross-origin');
   assert.equal((await consent(req('/api/product/consent',{enabled:true}))).status,200);
@@ -43,7 +44,8 @@ test('PostgreSQL product events: off by default, consent, idempotency, isolation
   assert.equal((await retention()).status,204);
   assert.equal(Number((await db.query('SELECT count(*) n FROM product_events')).rows[0].n),before-10);
   // Opt-out deletes everything collected for the household.
-  assert.deepEqual(await (await consent(req('/api/product/consent',{enabled:false}))).json(),{enabled:false});
+  const revoked=await (await consent(req('/api/product/consent',{enabled:false}))).json();
+  assert.equal(revoked.revoked,true);assert.ok(revoked.deletedEvents>0);
   assert.equal(Number((await db.query("SELECT count(*) n FROM product_events e JOIN households h ON h.id=e.household_id WHERE h.owner_subject='ev_a'")).rows[0].n),0);
   // Account deletion cascades events.
   await consent(req('/api/product/consent',{enabled:true}));await events(req('/api/product/events',batch()));

@@ -4,6 +4,7 @@ import policy from '../../lib/product-events.cjs';
 import {transaction} from '../../server/database.mjs';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'cache-control':'no-store'}});
 export default async function handler(request){
+ if(!policy.activated())return Response.json({error:'analytics_not_activated'},{status:503,headers:{'cache-control':'no-store'}});
  if(request.method!=='POST')return json({error:'method_not_allowed'},405);
  if(!security.sameOriginMutation(request))return json({error:'invalid_origin'},403);
  if(!(request.headers.get('content-type')||'').startsWith('application/json'))return json({error:'invalid_content_type'},415);

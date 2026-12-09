@@ -36,7 +36,7 @@ test('PostgreSQL plan revisions: Plan B lineage, stale writes, completed plans, 
   const orig=page.records.find(r=>r.id===original.id);
   assert.equal(orig.supersededBy,winner.id);assert.equal(orig.status,'accepted');
   assert.equal(page.records.find(r=>r.id===winner.id).plan.revisionOf,original.id);
-  assert.equal(page.progress.acceptedPlans,3);
+  assert.equal(page.progress.acceptedPlans,2,'GDR-005: legacy plan + one logical plan with a revision');
   // A superseded plan cannot be completed; the current one can.
   const sup=await handler(post({action:'complete',id:original.id}));assert.equal(sup.status,409);assert.equal((await sup.json()).error,'plan_superseded');
   assert.equal((await handler(post({action:'complete',id:winner.id}))).status,200);
