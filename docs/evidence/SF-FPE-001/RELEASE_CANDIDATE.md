@@ -8,7 +8,7 @@
 | Branch | `feature/sf-fpe-001-friction-first` |
 | Commits | `39fec77` engine + plan schema v2 · `403e889` analytics recovery · `36cbf8c` app UI · docs (PR head) |
 | Draft PR | opened against `main` as a draft — see PR link in the completion report |
-| Preview | Netlify creates an SSO-protected Deploy Preview for PRs on this site, with its own DB branch. It was **not** used for any test, and no sign-up or write was performed there (Identity is shared site-wide). |
+| Preview | `https://deploy-preview-34--spinfamily-app.netlify.app` (deploy `6b18fda8…`, context `deploy-preview`). **Isolation verified from the deploy record:** non-production deploys require Netlify SSO team login; `database_branch_id = feature/sf-fpe-001-friction-first` (not `production`); both candidate migrations were applied **only to that preview branch**; secret scan found 0 matches. Netlify runs scheduled functions only on published production deploys, so the retention job does not run from the preview. No test, sign-up or write was performed on the preview (Identity is shared site-wide). |
 
 ## What a parent gets
 
