@@ -35,6 +35,10 @@ jobs:
           node --check netlify/functions/plus-portal.mjs
           node --check netlify/functions/stripe-webhook.mjs
           node --check netlify/functions/custom-activity.cjs
+          node --check netlify/functions/household-plans.mjs
+          node --check netlify/functions/product-events.mjs
+          node --check netlify/functions/product-consent.mjs
+          node --check netlify/functions/product-events-retention.mjs
   database-migration-tests:
     runs-on: ubuntu-latest
     permissions:
