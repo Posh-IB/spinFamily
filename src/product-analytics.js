@@ -3,6 +3,7 @@
 const consent=document.getElementById('analyticsConsent');
 const panel=document.getElementById('analyticsPreference');
 const status=document.getElementById('analyticsConsentStatus');
+const retry=document.getElementById('analyticsRetry');
 const screens={spinPage:'home',activitiesPage:'activities',familyPage:'family',guidePage:'guide',aboutPage:'more'};
 let authenticated=false,enabled=false,generation=0,sessionId=crypto.randomUUID(),queue=[],sending=false,timer=null;
 let screen='home',activeSince=null;
@@ -23,8 +24,10 @@ async function flush(){
  sending=true;
  const events=queue.splice(0,12),body=JSON.stringify({sessionId,events});
  try{
+  const epoch=generation;
   const response=await fetch('/api/product/events',{method:'POST',credentials:'same-origin',cache:'no-store',keepalive:true,headers:{'content-type':'application/json'},body});
-  if(response.status===403||response.status===401){enabled=false;queue=[];consent.checked=false;status.textContent='Usage measurement is off.';}
+  // GDR-004: a response for an earlier account/session never changes current state.
+  if(epoch===generation&&[401,403,503].includes(response.status)){enabled=false;queue=[];consent.checked=false;status.textContent='Usage measurement is off.';}
  }catch{/* Measurement never blocks app interactions. */}
  finally{sending=false;if(enabled&&queue.length)schedule();}
 }
@@ -41,7 +44,7 @@ function startVisible(){
 }
 function deactivate(){
  generation++;stopVisible();authenticated=false;enabled=false;activeSince=null;
- queue=[];consent.checked=false;panel.hidden=true;if(timer!==null){clearTimeout(timer);timer=null;}
+ queue=[];consent.checked=false;panel.hidden=true;retry.hidden=true;delete consent.dataset.state;if(timer!==null){clearTimeout(timer);timer=null;}
 }
 async function setAccount(signedIn){
  deactivate();
@@ -53,6 +56,8 @@ async function setAccount(signedIn){
   const response=await fetch('/api/product/consent',{credentials:'same-origin',cache:'no-store'});
   if(!response.ok)throw Error('unavailable');
   const state=await response.json();if(epoch!==generation)return;
+  // Not activated for this deployment: the preference is not offered at all.
+  if(state.available!==true){panel.hidden=true;enabled=false;consent.checked=false;return;}
   enabled=state.enabled===true;consent.checked=enabled;
   status.textContent=enabled?'Limited interaction metrics are on. Uncheck to delete collected events.':'Off by default. No activity events are being collected.';
   if(enabled){sessionId=crypto.randomUUID();emit('session_started');startVisible();if(new URL(location.href).searchParams.get('billing')==='cancel')emit('checkout_canceled');}
@@ -61,19 +66,39 @@ async function setAccount(signedIn){
 }
 consent.addEventListener('change',async()=>{
  if(!authenticated)return;
- const next=consent.checked;
- consent.disabled=true;status.textContent='Updating preference…';
+ const next=consent.checked,epoch=generation;
+ consent.disabled=true;retry.hidden=true;status.textContent='Updating preference…';
+ // Stop locally first; revocation is only reported as done once the server confirms it.
  if(!next){stopVisible();enabled=false;queue=[];}
  try{
   const response=await fetch('/api/product/consent',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({enabled:next})});
+  const state=await response.json().catch(()=>({}));
+  if(epoch!==generation)return;
+  if(response.status===409&&state.error==='household_required')throw Object.assign(Error('household'),{household:true});
   if(!response.ok)throw Error('unavailable');
-  const state=await response.json();
-  enabled=state.enabled===true;consent.checked=enabled;
+  if(!next){
+   if(state.revoked!==true)throw Error('unconfirmed');
+   enabled=false;consent.checked=false;consent.dataset.state='revoked';
+   status.textContent='Usage measurement is off. '+(state.deletedEvents>0?'Collected events were deleted.':'Nothing had been collected.');
+   return;
+  }
+  enabled=state.enabled===true;consent.checked=enabled;consent.dataset.state=enabled?'on':'off';
   if(enabled){sessionId=crypto.randomUUID();emit('session_started');startVisible();}
-  status.textContent=enabled?'Limited interaction metrics are on. Uncheck to delete collected events.':'Usage measurement is off; prior events were deleted.';
- }catch{enabled=false;consent.checked=false;status.textContent='Preference could not be confirmed. Tracking is off.';}
- finally{consent.disabled=false;}
+  status.textContent=enabled?'Limited interaction metrics are on. Uncheck to delete collected events.':'Usage measurement is off.';
+ }catch(error){
+  if(epoch!==generation)return;
+  enabled=false;
+  if(!next){
+   // Unconfirmed revocation: nothing is sent from this device, but the server preference may still be on.
+   consent.checked=false;consent.dataset.state='revocation_unconfirmed';retry.hidden=false;
+   status.textContent='We could not confirm turning this off. Nothing is being sent from this device. Please try again so collected events are deleted.';
+  }else{
+   consent.checked=false;consent.dataset.state='off';
+   status.textContent=error.household?'Your family account is still being set up. Please try again in a moment.':'Preference could not be confirmed. Measurement stays off.';
+  }
+ }finally{if(epoch===generation)consent.disabled=false;}
 });
+retry.addEventListener('click',()=>{if(!authenticated)return;consent.checked=false;consent.dispatchEvent(new Event('change'));});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVisible();else startVisible();});
 window.addEventListener('pagehide',()=>{stopVisible();flush();});
 window.spinFamilyAnalytics={

@@ -63,6 +63,11 @@ document.addEventListener('keydown',event=>{
   }
 });
 const analytics=signedIn=>{try{window.spinFamilyAnalytics?.setAccount(signedIn);}catch{}};
+// GDR-001: one account-boundary signal. The planner clears all household-derived state when the
+// subject changes or a session ends/becomes uncertain, and ignores responses from older generations.
+function accountBoundary(reason){
+  window.dispatchEvent(new CustomEvent('spinfamily:account',{detail:{reason,subject:activeUser&&!sessionUncertain?activeUser.id:null,generation}}));
+}
 function resetActivities() {
   window.dispatchEvent(new CustomEvent('spinfamily:history',{detail:null}));
   // Clearing a household's activities on logout prevents account crossover.
@@ -100,6 +105,7 @@ async function refresh() {
   const user=await getUser();
   if(epoch!==generation)return;
   activeUser=user;sessionUncertain=false;
+  accountBoundary('refresh');
   window.spinFamilyProfiles?.activate(Boolean(activeUser));
   analytics(Boolean(activeUser));
   checkoutReady=false;portalReady=false;
@@ -166,6 +172,7 @@ signOut.addEventListener('click',async()=>{
   if(logoutBusy||authBusy)return;
   const epoch=++generation;
   logoutBusy=true;sessionUncertain=true;isPlus=false;checkoutReady=false;portalReady=false;
+  accountBoundary('logout');
   window.spinFamilyProfiles?.activate(false);
   analytics(false);
   resetActivities();updateControls();message('Signing out…');
@@ -188,7 +195,7 @@ signOut.addEventListener('click',async()=>{
         await refresh();
         message('Sign-out did not complete. You are still signed in. Please retry.');
       }else message('Sign-out did not complete. Session status could not be verified. Please retry.');
-    }catch{sessionUncertain=true;isPlus=false;resetActivities();message('Sign-out did not complete. Session status could not be verified. Please retry.');}
+    }catch{sessionUncertain=true;isPlus=false;accountBoundary('uncertain');resetActivities();message('Sign-out did not complete. Session status could not be verified. Please retry.');}
   }finally{
     logoutBusy=false;updateControls();
   }
@@ -209,6 +216,7 @@ deleteButton.addEventListener('click',async()=>{
   ++generation;
   try{await logout();}catch{}
   activeUser=null;sessionUncertain=false;isPlus=false;checkoutReady=false;portalReady=false;
+  accountBoundary('delete');
   analytics(false);
   window.spinFamilyProfiles?.activate(false);resetActivities();
   deleteConfirm.value='';deleteBox.open=false;deleteBusy=false;updateControls();
@@ -323,6 +331,6 @@ window.spinFamilyPlus={
     }
     await handleAuthCallback();await refresh();
   }
-  catch{activeUser=null;isPlus=false;resetActivities();updateControls();
+  catch{activeUser=null;isPlus=false;accountBoundary('unavailable');analytics(false);resetActivities();updateControls();
     message('Account services are temporarily unavailable. Free activities still work.');}
 })();

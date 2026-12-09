@@ -6,7 +6,7 @@ fs.mkdirSync('qa-screenshots',{recursive:true});
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  const report={browser:browser.version(),base,results:[]};
  try{
-  for(const width of [390,1440]){
+  for(const width of (process.env.QA_WIDTHS?process.env.QA_WIDTHS.split(',').map(Number):[390,1440])){
    const page=await browser.newPage({viewport:{width,height:900}}),errors=[],atlas=[];
    page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().includes('atlas'))atlas.push(r.url());});
    await page.goto(base,{waitUntil:'domcontentloaded'});await page.locator('[data-page="activitiesPage"]').click();

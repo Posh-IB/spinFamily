@@ -75,6 +75,10 @@ jobs:
         run: node tests/browser-release-integration.cjs
       - name: SF-FPE-001 friction-first journeys (guided, swap, Plan B, reschedule, share, do-again)
         run: node tests/browser-friction-first.cjs
+      - name: SF-FPE-002 account isolation (A → logout → guest → B, delayed responses)
+        run: node tests/browser-account-isolation.cjs
+      - name: SF-FPE-002 consent lifecycle and reschedule → Plan B → reload
+        run: node tests/browser-gdr-lifecycle.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

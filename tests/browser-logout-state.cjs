@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),{build}=require('esbuild'),assert=require
   `}));
  }}]});
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- try{for(const width of [390,1440]){
+ try{for(const width of (process.env.QA_WIDTHS?process.env.QA_WIDTHS.split(',').map(Number):[390,1440])){
   const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.__qa={user:{id:'qa_parent'},calls:0,mode:'rejected',serverUnavailable:false};});

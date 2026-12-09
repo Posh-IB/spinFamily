@@ -59,8 +59,8 @@ const planNames=page=>page.$$eval('#planCards .plan-name',n=>n.map(x=>x.textCont
    assert.match(await page.locator('#guidedSummary').innerText(),/1 hour · stay home · free only/);
    await page.locator('#spinBtn').click();await page.locator('#results.open').waitFor();
    assert.match(await page.locator('#resultSubtitle').innerText(),/60-minute plan/);
-   const metas=await page.$$eval('#planCards .plan-meta',n=>n.map(x=>x.textContent));
-   for(const m of metas){assert.match(m,/free/);assert.match(m,/at home/);}
+   const metas=await page.$$eval('#planCards .plan-card',n=>n.map(x=>x.querySelector('.plan-meta').textContent+' | '+x.querySelector('.plan-where').textContent));
+   for(const m of metas){assert.match(m,/free/);assert.match(m,/Where: at home/);assert.match(m,/Category: /);}
    assert.match(await page.locator('#whyText').innerText(),/fits 60 minutes, stays at home, uses only free activities/);
    await page.screenshot({path:'qa-screenshots/fpe-guided-plan-'+width+'.png'});
    // FPE-009/012: keep, then Tonight panel with copy + calendar (guest: nothing saved, nothing sent).
@@ -112,7 +112,7 @@ const planNames=page=>page.$$eval('#planCards .plan-name',n=>n.map(x=>x.textCont
    await page.close();
   }
   // Signed-in (mocked) household: revisions carry lineage; stale revision is explained; do-again uses own history.
-  for(const width of [390,1440]){
+  for(const width of [320,390,768,1440]){
    const page=await fresh(browser,width);
    await page.evaluate(()=>{
     window.__calls=[];
@@ -136,7 +136,7 @@ const planNames=page=>page.$$eval('#planCards .plan-name',n=>n.map(x=>x.textCont
    await page.locator('#acceptBtn').click();
    await page.waitForFunction(()=>window.__calls.length===1);
    const first=await page.evaluate(()=>window.__calls[0]);
-   assert.deepEqual(Object.keys(first).sort(),['activities','anchorCategory','id','mode','timezone','windowMinutes']);
+   assert.deepEqual(Object.keys(first).sort(),['activities','anchorCategory','id','mode','startAt','timezone','windowMinutes']);
    assert.equal(await page.locator('.history-record').first().locator('button[data-history-action="complete"]').count(),1);
    // Reschedule a saved plan → revision with lineage and startAt.
    await page.locator('#rescheduleOpen').click();
