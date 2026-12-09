@@ -154,6 +154,8 @@
  }
  function assumptions(items){
   const notes=[];
+  if(items.some(x=>x.setting==='out'&&x.start&&(hourOf(new Date(x.start))<7||hourOf(new Date(x.end))>21||new Date(x.end).getDate()!==new Date(x.start).getDate())))
+   notes.push('An Out & About activity falls early or late — check that it still works, or tap Change this activity.');
   if(items.some(x=>x.costCents===null))notes.push('Some costs are unknown — check before you go.');
   if(items.some(x=>x.setting==='out'))notes.push('Travel time, opening hours and weather are not checked.');
   if(items.some(x=>x.source==='custom'))notes.push('Custom activities use a 20-minute estimate.');

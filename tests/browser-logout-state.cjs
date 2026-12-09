@@ -19,6 +19,7 @@ const {chromium}=require('playwright'),{build}=require('esbuild'),assert=require
   await page.route('https://logout-qa.example/**',async route=>{
    const url=new URL(route.request().url());
    if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:fs.readFileSync('index.html','utf8')});
+   if(url.pathname==='/assets/family-fit.js')return route.fulfill({contentType:'text/javascript',body:fs.readFileSync('src/family-fit.js','utf8')});
    if(url.pathname==='/assets/plus-client.js')return route.fulfill({contentType:'text/javascript',body:bundle.outputFiles[0].text});
    if(url.pathname==='/api/account/session'){
     const state=await page.evaluate(()=>({user:window.__qa.user,unavailable:window.__qa.serverUnavailable}));

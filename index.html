@@ -216,6 +216,55 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
     #deleteAccount{display:block;margin-top:10px;background:#9B2C2C;color:#fff}
     .account-bar button:focus-visible,#plusAccountPanel button:focus-visible{outline:3px solid #f58469;outline-offset:2px}
 
+
+    /* SF-FPE-001 F0: wheel first on phones, quieter account bar, optional Adjust plan. */
+    .guided{max-width:375px;margin:14px auto 0;text-align:left;border:1px solid #f0ddd4;border-radius:16px;background:#fffdf8;padding:0 14px}
+    .guided summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:900;color:#17566a;font-size:14px}
+    .guided summary span{font-weight:700;color:#4b6771;font-size:12px;text-align:right}
+    .guided-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}
+    .guided-grid label{display:grid;gap:4px;font-size:12px;font-weight:800;color:#17566a}
+    .guided select,.plan-tools select,.plan-tools input{min-height:44px;padding:8px;border:1px solid #b7d6d3;border-radius:11px;background:#fff;color:#143f53;font:inherit;font-size:14px;max-width:100%}
+    .text-button{border:1px solid #80b8b3;background:#fff;color:#13555a;border-radius:11px;min-height:44px;padding:8px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+    .text-button.primary{background:#147d86;border-color:#147d86;color:#fff}
+    .text-button:focus-visible,.swap:focus-visible{outline:3px solid #f58469;outline-offset:2px}
+    .guided .text-button{margin:0 0 12px}
+    .assumptions{margin:-6px 0 12px;padding-left:18px;font-size:12px;line-height:1.5;color:#4b6771}
+    .plan-card{flex-wrap:wrap}
+    .plan-card .plan-body{flex:1;min-width:0}
+    .plan-prep{font-size:12px;color:#4b6771;margin-top:3px}
+    .swap{margin-left:auto;border:1px solid #cdd8db;background:#fff;color:#17445a;border-radius:11px;min-height:44px;padding:6px 10px;font:inherit;font-weight:800;font-size:12px;cursor:pointer}
+    .replace-box{flex-basis:100%;margin-top:8px;padding:10px;border-radius:12px;background:#f3fbfa;border:1px solid #cde4df;font-size:13px}
+    .replace-box p{margin:0 0 8px}
+    .replace-options{display:flex;flex-wrap:wrap;gap:8px}
+    .plan-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .plan-tools{margin-top:12px;padding:12px;border:1px solid #cde4df;border-radius:14px;background:#fbfffe}
+    .plan-tools fieldset{border:0;display:grid;gap:8px;margin:0 0 10px}
+    .plan-tools label{font-size:13px;font-weight:700;color:#17445a}
+    .plan-tools input[type=checkbox]{width:22px;height:22px;vertical-align:middle;margin-right:6px}
+    #tonightList{padding-left:20px;font-size:14px;line-height:1.7}
+    #tonightPanel h3,#progressPanel h3{margin-bottom:6px}
+    .preview{margin:10px 0;font-size:13px}
+    .preview ol{padding-left:20px;line-height:1.6}
+    .notice{color:#7b341e}
+    .how-it-works{font-size:13px;line-height:1.55;color:#4A5568}
+    @media(max-width:760px){
+     .account-bar{margin:8px 12px 0;padding:6px 10px;flex-wrap:nowrap}
+     #accountMembershipText{font-size:11px}
+     .account-bar-actions button{padding:6px 9px;font-size:11px;min-height:36px}
+     .account-bar-actions{flex-wrap:nowrap;flex:none}
+     #accountMembershipText{flex:1;min-width:0}
+     .plan-card .plan-body{flex-basis:calc(100% - 72px)}
+     .plan-card .swap{margin-left:69px;min-height:40px}
+     .welcome-hero{padding:14px 20px 0}
+     .welcome-hero .hero-kicker{display:none}
+     .welcome-hero h2{font-size:30px;margin-bottom:6px}
+     .welcome-hero p:last-child{font-size:13px}
+     #spinTitle{margin:2px 0 0!important}
+     #spinPage .wheel-section{padding-top:4px}
+     .wheel-wrap{margin-top:6px;margin-bottom:12px}
+     .guided-grid{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:360px){.guided-grid{grid-template-columns:1fr}.account-bar{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -254,23 +303,19 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
     <input id="deleteConfirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <button id="deleteAccount" type="button">Delete my account and family data</button>
   </details>
+  <div id="analyticsPreference" hidden style="margin-top:14px;padding:12px;border:1px solid #cde4df;border-radius:12px">
+    <label><input id="analyticsConsent" type="checkbox"> Share limited usage measurements to help improve SpinFamily</label>
+    <p id="analyticsConsentStatus" class="helper" role="status">Off by default. Nothing is being measured.</p>
+    <p class="helper">Optional. Counts things like spins, kept plans and screen changes. Never names, activity text, plan content, location or payment details. Turning it off deletes what was collected; anything collected is deleted after 30 days.</p>
+  </div>
   <p class="helper">Guest: enjoy the free wheel. A free account saves household plan progress and streaks. Plus adds verified paid features, including custom activities.</p>
 </section>
 
-  <div class="prototype-note"><strong>Public prototype:</strong> the wheel selects a category; available curated activities are arranged into a two-hour schedule using estimated durations. Guest spins use curated activities. Free account completion history and paid Plus private next-day suggestions are separate preview features; machine learning and weather data are not used.</div>
+  <!-- SF-FPE-001: technical prototype disclosure moved to More → How SpinFamily works today. -->
 
   <main id="spinPage" class="page active">
     <section class="welcome-hero"><p class="hero-kicker">WELCOME TO SPINFAMILY</p><h2>Make Tonight <em>Together</em> Matter</h2><p>One spin. A little less deciding. A lot more being together.</p></section>
-    <section class="card" aria-labelledby="familyTitle">
-      <div class="card-title" id="familyTitle">Who is helping choose?</div>
-      <div class="members" id="members">
-        <button class="member active" data-member="Mom"><span class="member-icon">👩</span><span class="member-name">Mom</span></button>
-        <button class="member" data-member="Dad"><span class="member-icon">👨</span><span class="member-name">Dad</span></button>
-        <button class="member" data-member="Emma"><span class="member-icon">👧</span><span class="member-name">Emma</span></button>
-        <button class="member" data-member="Lucas"><span class="member-icon">👦</span><span class="member-name">Lucas</span></button>
-      </div>
-      <p class="member-context" id="memberContext">Mom is selected. Member selection is for this session only; recommendations are not personalized by member.</p>
-    </section>
+
 
     <section class="wheel-section" aria-labelledby="spinTitle">
       <h2 id="spinTitle">Spin your next two hours</h2>
@@ -283,9 +328,58 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
         
       </div>
       <button class="spin" id="spinBtn"><span aria-hidden="true">◉</span> SPIN TONIGHT</button><p class="spin-status" id="spinStatus" role="status" aria-live="polite"></p>
-      <p class="small-note">Spin to choose your starting category. SpinFamily builds a two-hour plan from the current time, with bedtime last when included. Activity times are estimates; you choose whether to use the plan.</p>
+      <p class="small-note" id="spinNote">One spin builds a plan from right now. Times are estimates; you decide whether to keep it.</p>
+      <details class="guided" id="guidedPanel">
+        <summary>Adjust plan <span id="guidedSummary">Quick Spin · 2 hours</span></summary>
+        <div class="guided-grid">
+          <label>Time<select id="gTime"><option value="120" selected>2 hours</option><option value="90">90 minutes</option><option value="60">1 hour</option><option value="30">30 minutes</option></select></label>
+          <label>Energy<select id="gEnergy"><option value="any" selected>Any</option><option value="medium">Medium or lower</option><option value="low">Low</option></select></label>
+          <label>Where<select id="gSetting"><option value="any" selected>Home or out</option><option value="home">Stay home</option><option value="out">Go out</option></select></label>
+          <label>Budget<select id="gBudget"><option value="flexible" selected>Flexible</option><option value="free">Free only</option></select></label>
+        </div>
+        <p class="helper">Optional, and only for this visit. Free only leaves out anything with an unknown cost.</p>
+        <button type="button" class="text-button" id="gReset" hidden>Back to Quick Spin</button>
+      </details>
+    </section>
+    <section class="card" aria-labelledby="familyTitle">
+      <div class="card-title" id="familyTitle">Who is helping choose? <span class="helper">(optional)</span></div>
+      <div class="members" id="members">
+        <button class="member active" data-member="Mom"><span class="member-icon">👩</span><span class="member-name">Mom</span></button>
+        <button class="member" data-member="Dad"><span class="member-icon">👨</span><span class="member-name">Dad</span></button>
+        <button class="member" data-member="Emma"><span class="member-icon">👧</span><span class="member-name">Emma</span></button>
+        <button class="member" data-member="Lucas"><span class="member-icon">👦</span><span class="member-name">Lucas</span></button>
+      </div>
+      <p class="member-context" id="memberContext">Mom is selected. Member selection is for this session only; recommendations are not personalized by member.</p>
     </section>
     <div id="acceptedStatus" class="status" role="status"></div>
+    <section class="card" id="tonightPanel" hidden aria-labelledby="tonightTitle">
+      <h3 id="tonightTitle">Tonight’s plan</h3>
+      <p class="helper" id="tonightMeta"></p>
+      <ol id="tonightList"></ol>
+      <div class="plan-actions">
+        <button type="button" class="text-button" id="planBOpen" aria-expanded="false" aria-controls="planBBox">Plans changed? Plan B</button>
+        <button type="button" class="text-button" id="rescheduleOpen" aria-expanded="false" aria-controls="rescheduleBox">Change time</button>
+        <button type="button" class="text-button" id="copyPlan">Copy plan</button>
+        <button type="button" class="text-button" id="icsPlan">Add to calendar</button>
+      </div>
+      <div class="plan-tools" id="planBBox" hidden>
+        <fieldset><legend class="card-title">What changed?</legend>
+          <label>Time we have now <select id="bTime"><option value="">Same as before</option><option value="90">90 minutes</option><option value="60">1 hour</option><option value="30">30 minutes</option></select></label>
+          <label><input type="checkbox" id="bLow">Lower energy</label>
+          <label><input type="checkbox" id="bHome">Stay home</label>
+          <label><input type="checkbox" id="bFree">Free only</label>
+        </fieldset>
+        <button type="button" class="text-button primary" id="planBPreview">Show Plan B</button>
+        <div class="preview" id="planBResult" aria-live="polite"></div>
+      </div>
+      <div class="plan-tools" id="rescheduleBox" hidden>
+        <label>New start <input type="datetime-local" id="rescheduleAt"></label>
+        <button type="button" class="text-button primary" id="reschedulePreview">Preview new times</button>
+        <div class="preview" id="rescheduleResult" aria-live="polite"></div>
+      </div>
+      <p id="tonightStatus" class="helper" role="status" aria-live="polite"></p>
+      <p class="helper">Copying or downloading doesn’t send anything. Shared text includes activities and times only.</p>
+    </section>
     <section class="card" id="tomorrowPanel" hidden aria-label="Household planning suggestions">
       <h3>Plan family time</h3>
       <p class="helper">Private preview · suggestions use family-confirmed completed plans. At-home curated and eligible custom ideas use estimated durations, within your chosen window. Your routines and must-include choices stay protected. Variety never affects earned streak days.</p>
@@ -313,7 +407,8 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
       <div id="historyFeedback" role="status" aria-live="polite"></div>
       <div id="historyList"></div>
       <button type="button" id="historyLoadMore" hidden>Load older plans</button>
-      <p class="helper">Only family-confirmed completions count. Your saved history belongs to your signed-in household.</p>
+      <button type="button" class="text-button" id="tryDifferent" hidden>Try something different</button>
+      <p class="helper">Only completions you mark count. “Do again” and “Try something different” use your own saved plans — nothing else.</p>
     </section>
   </main>
 
@@ -359,20 +454,22 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
 
   <main id="guidePage" class="page guide">
     <section class="page-hero guide-hero"><div class="page-heading"><p class="hero-kicker">THE SPINFAMILY WAY</p><h2>Ideas for Every Family</h2><p>Simple tips, fresh ideas and support for making tonight special.</p></div></section>
-    <section class="card"><h2>Quick Start</h2><ol><li>Choose the family member helping with the decision.</li><li>Spin the wheel.</li><li>Review the timed activities in your suggested two-hour plan.</li><li>Spin again if the plan does not fit tonight.</li><li>Add a custom activity from the Activities tab if needed.</li></ol><h3>What the prototype does</h3><p>SpinFamily uses the wheel's landed category and curated activity estimates to create a two-hour plan starting at the current device time. Chores lead into other activities, with bedtime last when included. The app does not check your real calendar or learn private household preferences.</p><h3>What comes next</h3><p>Future work may add validated fixed-event constraints, family-controlled routines, history, and private household preferences without changing the familiar wheel.</p></section>
+    <section class="card"><h2>Quick Start</h2><ol><li>Tap <strong>Spin Tonight</strong>. That’s it — you get a plan from right now.</li><li>Don’t like one activity? Tap <strong>Change this activity</strong>. The rest of the plan stays put.</li><li>Tap <strong>Keep this plan</strong> when it works for your family.</li><li>If things change, use <strong>Plan B</strong> or <strong>Change time</strong>.</li><li>When you finish, <strong>Mark complete</strong> to grow your family streak (free account).</li></ol><h3>Want more say?</h3><p>Open <strong>Adjust plan</strong> under the wheel to pick how much time you have, the energy level, home or out, and free-only. It’s optional and only applies to this visit.</p><h3>Picking who helps</h3><p>Choose who is helping decide tonight. It’s for fun and doesn’t change the suggestions.</p><h3>Good to know</h3><p>Times are estimates. SpinFamily doesn’t check weather, opening hours, travel time or live prices, and you always decide what suits your family.</p></section>
   </main>
 
   <main id="aboutPage" class="page about">
-    <section class="card"><h2>About SpinFamily</h2><p>SpinFamily is designed to reduce family evening decision fatigue through a quick, participatory planning experience.</p><h3>Current prototype capabilities</h3><ul><li>Four curated activity categories</li><li>Category-led two-hour evening schedules with explicit estimated activity times</li><li>Session-only custom activities</li><li>Basic client-side family-friendly text screening for custom activity names</li></ul><h3>Free accounts · Saved family progress</h3><p>Anonymous spins and two-hour suggestions are free. Signed-in Free and Plus households can save selected plans, mark them complete explicitly, revisit their history, and remove records. A selection never counts as a completion; progress is derived only from family-confirmed completions.</p><h3>Not implemented in this version</h3><ul><li>Machine-learning recommendations</li><li>Personalized member scoring</li><li>Full family-managed member profiles</li><li>Weather-aware suggestions</li><li>Validated activity-by-activity progress and variety analytics</li></ul><p style="margin-top:14px">Prototype status: public beta/proof of execution. Public deployment does not represent production security, privacy, or ML approval.</p></section>
+    <section class="card"><h2>About SpinFamily</h2><p>SpinFamily is designed to reduce family evening decision fatigue through a quick, participatory planning experience.</p><h3>Current prototype capabilities</h3><ul><li>Four curated activity categories</li><li>Category-led two-hour evening schedules with explicit estimated activity times</li><li>Custom activities with SpinFamily Plus</li><li>Optional Adjust plan choices, Change this activity, Plan B and calendar export</li><li>Basic client-side family-friendly text screening for custom activity names</li></ul><h3>Free accounts · Saved family progress</h3><p>Anonymous spins and two-hour suggestions are free. Signed-in Free and Plus households can save selected plans, mark them complete explicitly, revisit their history, and remove records. A selection never counts as a completion; progress is derived only from family-confirmed completions.</p><h3>Not implemented in this version</h3><ul><li>Machine-learning recommendations</li><li>Personalized member scoring</li><li>Full family-managed member profiles</li><li>Weather-aware suggestions</li><li>Validated activity-by-activity progress and variety analytics</li></ul><p style="margin-top:14px">Prototype status: public beta/proof of execution. Public deployment does not represent production security, privacy, or ML approval.</p></section>
+    <section class="card how-it-works" id="howItWorks"><h2>How SpinFamily works today</h2><p>The wheel selects a category; available curated activities are arranged into a plan using estimated durations. Guest spins use curated activities. With <em>Adjust plan</em>, only activities that meet your choices are considered; anything whose cost, setting or energy is unknown is left out of a strict choice rather than guessed. Free account completion history and paid Plus private next-day suggestions are separate preview features. Machine learning, weather, venue hours and live prices are not used.</p></section>
   </main>
 
 
 </div>
 
 <section class="results" id="results" aria-modal="true" role="dialog" aria-labelledby="resultTitle">
-  <div class="results-inner"><div class="result-head"><h2 id="resultTitle">Tonight’s plan</h2><p id="resultSubtitle"></p></div><div class="why" id="whyText"></div><div id="planCards"></div><div class="actions"><button class="again" id="againBtn">Spin again</button><button class="accept" id="acceptBtn">Use this plan</button></div><button class="close" id="closeBtn">Close</button></div>
+  <div class="results-inner"><div class="result-head"><h2 id="resultTitle">Tonight’s plan</h2><p id="resultSubtitle"></p></div><div class="why" id="whyText"></div><ul class="assumptions" id="assumptionList"></ul><div id="planCards"></div><p id="replaceStatus" class="helper" role="status" aria-live="polite"></p><button type="button" class="text-button" id="undoReplace" hidden>Undo change</button><div class="actions"><button class="again" id="againBtn">Spin again</button><button class="accept" id="acceptBtn">Keep this plan</button></div><button class="close" id="closeBtn">Close</button></div>
 </section>
 
+<script src="assets/family-fit.js"></script>
 <script>
 const defaults={
   chore:[['🧹','Clean the kitchen',20],['🧺','Fold a laundry load',15],['🧸','Organize toys',20],['✨','Wipe counters',10],['🧽','Quick room reset',15],['🍳','Cook together',40]],
@@ -384,92 +481,133 @@ const labels={chore:'At Home',outdoor:'Out & About',family:'Creative',selfcare:'
 let custom=[];let currentMember='Mom';let currentPlan=[];let currentAnchor=null;let currentPlanRecordId=null;let rotation=0;
 const prohibited=[/\bfuck\b/i,/\bshit\b/i,/\bbitch\b/i,/\bcocaine\b/i,/\bheroin\b/i,/\bmeth\b/i,/\bporn\b/i];
 const $=id=>document.getElementById(id);
-function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
-function sequencePlan(items){
-  const randomized=shuffle(items);
-  const bedtime=randomized.filter(item=>item.name==='Early bedtime routine');
-  const chores=randomized.filter(item=>item.category==='chore'&&item.name!=='Early bedtime routine');
-  const windDown=randomized.filter(item=>item.category==='selfcare'&&item.name!=='Early bedtime routine');
-  const middle=randomized.filter(item=>item.category!=='chore'&&item.category!=='selfcare'&&item.name!=='Early bedtime routine');
-  return [...shuffle(chores),...shuffle(middle),...shuffle(windDown),...bedtime];
+/* Public curated scheduler only: never copy protected private-core algorithms here.
+   SF-FPE-001: planning is delegated to the pure Family Fit engine (assets/family-fit.js). */
+const Fit=window.SpinFamilyFit;
+let spinCount=0,lastPlanKey='',spinsSinceAccepted=0,currentResult=null,currentFlow='quick',replaceUndo=[],kept=null,historyRecords=[],lastSpinOptions={};
+function formatClock(date){return new Date(date).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});}
+function track(name,options){try{window.spinFamilyAnalytics?.track(name,options);}catch{}}
+function guidedChoices(){
+ const time=Number($('gTime').value),energy=$('gEnergy').value,setting=$('gSetting').value,budget=$('gBudget').value;
+ const guided=time!==120||energy!=='any'||setting!=='any'||budget!=='flexible';
+ return guided?{mode:'guided',windowMinutes:time,energy,setting,budget}:{mode:'quick'};
 }
-
-/* Public curated scheduler only: never copy protected private-core algorithms here. */
-let spinCount=0,lastPlanKey='';
-function formatClock(date){return date.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});}
-function allActivities(){return Object.entries(defaults).flatMap(([category,items])=>items.map(([icon,name,duration])=>({category,icon,name,duration}))).concat(custom.slice(0,20).map(x=>({category:x.category,icon:'⭐',name:x.name,duration:20})));}
-function sequencePlan(items){
- const order={chore:0,outdoor:1,family:2,selfcare:3};
- return [...items].sort((a,b)=>{
-  const ab=a.name==='Early bedtime routine'?99:order[a.category];
-  const bb=b.name==='Early bedtime routine'?99:order[b.category];
-  return ab-bb;
- });
+function updateGuidedSummary(){
+ const c=guidedChoices(),parts=[];
+ if(c.mode==='quick'){$('guidedSummary').textContent='Quick Spin · 2 hours';$('gReset').hidden=true;$('spinTitle').textContent='Spin your next two hours';return;}
+ parts.push(c.windowMinutes===120?'2 hours':c.windowMinutes===60?'1 hour':c.windowMinutes+' min');
+ if(c.energy!=='any')parts.push(c.energy==='low'?'low energy':'medium energy');
+ if(c.setting!=='any')parts.push(c.setting==='home'?'stay home':'go out');
+ if(c.budget==='free')parts.push('free only');
+ $('guidedSummary').textContent=parts.join(' · ');$('gReset').hidden=false;
+ $('spinTitle').textContent=c.windowMinutes===120?'Spin your next two hours':'Spin your next '+(c.windowMinutes===60?'hour':c.windowMinutes+' minutes');
 }
-function buildTwoHourPlan(anchor,now){
- const available=allActivities(),solutions=[],selected=[];
- const end=new Date(now.getTime()+120*60000),endHour=end.getHours()+end.getMinutes()/60;
- function search(index,total,hasAnchor){
-  if(total===120){
-   if(hasAnchor&&selected.length>=2&&new Set(selected.map(x=>x.category)).size>=2){
-    const bedtime=selected.some(x=>x.name==='Early bedtime routine');
-    const categories=new Set(selected.map(x=>x.category)).size;
-    const score=categories*8-Math.abs(selected.length-4)*4-
-      (bedtime&&(endHour<18||endHour>23)?24:0)-
-      (selected.filter(x=>x.category==='chore').length>2?8:0);
-    solutions.push({items:[...selected],score,key:selected.map(x=>x.name).sort().join('|')});
-   }
-   return;
-  }
-  if(selected.length===5||total>120)return;
-  for(let i=index;i<available.length;i++){
-   const item=available[i];
-   if(total+item.duration>120)continue;
-   selected.push(item);
-   search(i+1,total+item.duration,hasAnchor||item.category===anchor);
-   selected.pop();
-  }
- }
- search(0,0,false);
- if(!solutions.length)return null;
- solutions.sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key));
- const strong=solutions.filter(s=>s.score>=solutions[0].score-4);
- let pick=strong[(spinCount-1)%strong.length];
- if(pick.key===lastPlanKey&&strong.length>1)pick=strong[spinCount%strong.length];
- lastPlanKey=pick.key;
- return sequencePlan(pick.items);
+['gTime','gEnergy','gSetting','gBudget'].forEach(id=>$(id).addEventListener('change',updateGuidedSummary));
+$('gReset').addEventListener('click',()=>{$('gTime').value='120';$('gEnergy').value='any';$('gSetting').value='any';$('gBudget').value='flexible';updateGuidedSummary();$('spinBtn').focus();});
+function showStatus(text,actions=[]){
+ const box=$('acceptedStatus');box.replaceChildren();box.append(document.createTextNode(text));
+ for(const [label,fn] of actions){const b=document.createElement('button');b.type='button';b.className='text-button';b.style.marginLeft='8px';b.textContent=label;b.addEventListener('click',fn);box.append(b);}
+ box.classList.add('show');
 }
-function generatePlan(anchor){
- const now=new Date();now.setSeconds(0,0);
- const plan=buildTwoHourPlan(anchor,now);
- if(!plan)return null;
- let cursor=new Date(now);
- currentPlan=plan.map(item=>{const start=new Date(cursor);cursor=new Date(cursor.getTime()+item.duration*60000);return {...item,start,end:new Date(cursor)};});
- return currentPlan;
+function showNoPlan(result){
+ const relax=result.relaxation;
+ showStatus(result.reason+(relax?' One option:':' Try another spin or change Adjust plan.'),relax?[[relax.label,()=>applyRelaxation(relax)]]:[]);
 }
-function showResults(anchor){
- const plan=generatePlan(anchor);
- currentAnchor=anchor;
- currentPlanRecordId=plan?crypto.randomUUID():null;
- if(!plan){$('acceptedStatus').textContent='No two-hour combination fits '+labels[anchor]+'. Try another spin.';$('acceptedStatus').classList.add('show');return;}
- $('resultSubtitle').textContent=(window.spinFamilyProfiles?.getSelectedName?.()||currentMember)+' choosing · '+formatClock(plan[0].start)+' – '+formatClock(plan[plan.length-1].end)+' · 2-hour plan';
- $('whyText').textContent='Why this plan: The wheel landed on '+labels[anchor]+'. This schedule includes that category, totals exactly 120 minutes using curated activity estimates, and keeps bedtime last when included. You decide whether to use it. No weather, live availability, or personalized AI is used.';
- $('planCards').innerHTML=plan.map(x=>'<article class="plan-card"><div class="plan-icon" aria-hidden="true">'+x.icon+'</div><div><div class="plan-name">'+escapeHtml(x.name)+'</div><div class="plan-meta">'+formatClock(x.start)+'–'+formatClock(x.end)+' · '+labels[x.category]+' · '+x.duration+' min</div></div></article>').join('');
+function applyRelaxation(r){
+ // Parent-initiated only: the change is visible in Adjust plan and reversible there.
+ if(r.field==='setting')$('gSetting').value='any';
+ if(r.field==='energy')$('gEnergy').value=r.value==='medium'?'medium':'any';
+ if(r.field==='budget')$('gBudget').value='flexible';
+ if(r.field==='windowMinutes')$('gTime').value=String(r.value);
+ $('guidedPanel').open=true;updateGuidedSummary();$('acceptedStatus').classList.remove('show');spin();
+}
+function costLabel(x){return x.costCents===0?'free':x.costCents==null?'cost varies':'about $'+Math.round(x.costCents/100);}
+function settingLabel(x){return x.setting==='home'?'at home':x.setting==='out'?'out':'';}
+function renderPlan(){
+ const r=currentResult,c=r.constraints;
+ const who=(window.spinFamilyProfiles?.getSelectedName?.()||currentMember);
+ const span=c.exact?'2-hour plan':c.windowMinutes+'-minute plan';
+ $('resultTitle').textContent=currentFlow==='again'?'Do it again':'Tonight’s plan';
+ $('resultSubtitle').textContent=who+' choosing · '+formatClock(r.items[0].start)+' – '+formatClock(r.items[r.items.length-1].end)+' · '+span+(r.freeMinutes>0?' · '+r.freeMinutes+' min free':'');
+ const landed=r.anchor&&currentFlow!=='again'?'The wheel landed on '+Fit.LABELS[r.anchor]+'. ':'';
+ $('whyText').textContent='Why this plan: '+landed+(r.anchorDropped?'Nothing from that category fit your choices, so it was left out. ':'')+'It '+r.why+(r.why.startsWith('a plan')?'':'')+(lastSpinOptions.exclude?.length?' and leaves out your recently completed activities':'')+'.';
+ $('assumptionList').replaceChildren(...r.assumptions.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
+ $('planCards').innerHTML=r.items.map((x,i)=>{
+  const meta=[formatClock(x.start)+'–'+formatClock(x.end),Fit.LABELS[x.category],x.duration+' min',costLabel(x),settingLabel(x)].filter(Boolean).join(' · ');
+  return '<article class="plan-card" data-index="'+i+'"><div class="plan-icon" aria-hidden="true">'+x.icon+'</div><div class="plan-body"><div class="plan-name">'+escapeHtml(x.name)+'</div><div class="plan-meta">'+meta+'</div>'+(x.prep?'<div class="plan-prep">You’ll need: '+escapeHtml(x.prep)+'</div>':'')+'</div><button type="button" class="swap" data-replace-index="'+i+'" aria-expanded="false" aria-label="Change this activity: '+escapeHtml(x.name)+'">Change this activity</button></article>';
+ }).join('');
+ $('undoReplace').hidden=!replaceUndo.length;
+}
+function openResults(result,flow){
+ currentResult=result;currentFlow=flow;replaceUndo=[];lastPlanKey=result.key||lastPlanKey;
+ currentPlanRecordId=crypto.randomUUID();currentAnchor=result.anchor;
+ currentPlan=result.items;
+ $('replaceStatus').textContent='';renderPlan();
  $('results').classList.add('open');$('acceptBtn').focus();
+ track('plan_viewed',{flow});
 }
-function spin(){
- const btn=$('spinBtn');if(btn.disabled)return;btn.disabled=true;
- const index=crypto.getRandomValues(new Uint32Array(1))[0]%4;
- const anchor=['chore','outdoor','family','selfcare'][index];
+function showResults(anchor,constraints,options){
+ const result=Fit.buildPlan({catalog:Fit.catalog(custom),constraints,anchor,start:new Date(),pickIndex:spinCount-1,avoidKey:lastPlanKey,exclude:options.exclude});
+ if(result.status!=='ok'){showNoPlan(result);return;}
+ openResults(result,constraints.mode==='guided'?'guided':'quick');
+}
+function spin(options={}){
+ const btn=$('spinBtn');if(btn.disabled)return;
+ lastSpinOptions=options;
+ const constraints=guidedChoices(),c=Fit.normalize(constraints),list=Fit.catalog(custom);
+ // Guided spins land only on categories that can produce a plan, so the wheel never lies.
+ const anchors=c.exact?Fit.CATEGORIES:Fit.feasibleAnchors(list,c,options.exclude);
+ if(!anchors.length){showNoPlan(Fit.buildPlan({catalog:list,constraints,start:new Date(),exclude:options.exclude}));return;}
+ btn.disabled=true;$('acceptedStatus').classList.remove('show');
+ const anchor=anchors[crypto.getRandomValues(new Uint32Array(1))[0]%anchors.length];
+ const index=Fit.CATEGORIES.indexOf(anchor);
  const current=((rotation%360)+360)%360,target=(360-(index*90+45))%360;
  rotation+=1800+((target-current+360)%360);
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  $('wheel').style.transform='rotate('+rotation+'deg)';
  $('spinStatus').textContent='Spinning up a little family fun…';
- spinCount++;
- setTimeout(()=>{showResults(anchor);btn.disabled=false;$('spinStatus').textContent='The wheel chose '+labels[anchor]+'.';},reduced?0:2400);
+ spinCount++;spinsSinceAccepted++;track('wheel_spun',{flow:c.exact?'quick':'guided'});
+ // The established 2.4s spin is part of the experience; it is not shortened.
+ setTimeout(()=>{showResults(anchor,constraints,options);btn.disabled=false;$('spinStatus').textContent='The wheel chose '+Fit.LABELS[anchor]+'.';},reduced?0:2400);
 }
+function closeResults(){if(!$('results').classList.contains('open'))return;$('results').classList.remove('open');$('spinBtn').focus();}
+// FPE-010: change one activity; everything else stays where it is.
+$('planCards').addEventListener('click',event=>{
+ const swap=event.target.closest('button[data-replace-index]');
+ const pick=event.target.closest('button[data-replace-with]');
+ const card=event.target.closest('.plan-card');if(!card)return;
+ const index=Number(card.dataset.index);
+ if(swap){
+  const open=card.querySelector('.replace-box');
+  document.querySelectorAll('#planCards .replace-box').forEach(b=>{b.previousElementSibling?.setAttribute?.('aria-expanded','false');b.remove();});
+  if(open){swap.setAttribute('aria-expanded','false');return;}
+  const options=Fit.replacementOptions(currentResult,index,{catalog:Fit.catalog(custom)});
+  const box=document.createElement('div');box.className='replace-box';box.setAttribute('role','group');box.setAttribute('aria-label','Other activities for this slot');
+  if(!options.length){box.innerHTML='<p>Nothing else fits this slot without changing the rest of your plan. Your plan is unchanged. You can spin again for a whole new plan.</p>';}
+  else{
+   box.innerHTML='<p>Pick a swap. The other activities stay the same.</p><div class="replace-options">'+options.map((o,j)=>'<button type="button" class="text-button" data-replace-with="'+j+'">'+escapeHtml(o.activity.name)+' · '+o.activity.duration+' min'+(o.timingChanged?' · times shift':'')+'</button>').join('')+'</div>';
+   box._options=options;
+  }
+  card.append(box);swap.setAttribute('aria-expanded','true');(box.querySelector('button')||swap).focus();
+  return;
+ }
+ if(pick){
+  const box=pick.closest('.replace-box'),option=box._options[Number(pick.dataset.replaceWith)];
+  if(option.timingChanged&&!pick.dataset.confirmed){
+   const preview=Fit.applyReplacement(currentResult,index,option.activity);
+   const p=document.createElement('p');p.className='notice';
+   p.textContent='This changes the times for: '+(preview.changedTimes.join(', ')||'the end of the plan')+'. New end time '+formatClock(preview.items.at(-1).end)+'. Tap again to confirm.';
+   box.querySelector('.notice')?.remove();box.append(p);pick.dataset.confirmed='1';pick.textContent='Confirm: '+option.activity.name;pick.focus();
+   return;
+  }
+  replaceUndo.push(currentResult);
+  currentResult=Fit.applyReplacement(currentResult,index,option.activity);currentPlan=currentResult.items;
+  renderPlan();track('activity_replaced',{flow:currentFlow});
+  $('replaceStatus').textContent='Changed '+currentResult.replaced.from+' to '+currentResult.replaced.to+'. Everything else stayed the same.';
+  document.querySelector('#planCards [data-replace-index="'+index+'"]')?.focus();
+ }
+});
+$('undoReplace').addEventListener('click',()=>{if(!replaceUndo.length)return;currentResult=replaceUndo.pop();currentPlan=currentResult.items;renderPlan();$('replaceStatus').textContent='Change undone.';$('acceptBtn').focus();});
 function escapeHtml(v){const d=document.createElement('div');d.textContent=v;return d.innerHTML;}
 
 let activityFilter='all';
@@ -505,7 +643,8 @@ function renderActivities(){
  const rows=[];
  Object.entries(defaults).forEach(([category,items])=>items.forEach(([icon,name,duration])=>{
   if(activityFilter!=='all'&&category!==activityFilter)return;
-  rows.push('<article class="activity-tile cat-'+category+'">'+cardArt(name,category)+'<div class="activity-body"><div class="activity-name">'+icon+' '+escapeHtml(name)+'</div><div class="activity-meta">'+labels[category]+' · '+duration+' min · curated</div></div></article>');
+  const info=Fit.CURATED.find(a=>a.name===name)||{};
+  rows.push('<article class="activity-tile cat-'+category+'">'+cardArt(name,category)+'<div class="activity-body"><div class="activity-name">'+icon+' '+escapeHtml(name)+'</div><div class="activity-meta">'+[labels[category],duration+' min',info.costCents===0?'free':'cost varies',settingLabel(info)].filter(Boolean).join(' · ')+'</div></div></article>');
  }));
  custom.forEach(x=>{
   if(activityFilter!=='all'&&x.category!==activityFilter)return;
@@ -537,7 +676,7 @@ async function addActivity(e){
  }catch{alert('Activity could not be saved. Verify your Plus subscription and try again.');}
  finally{button.disabled=false;}
 }
-function switchPage(pageId,button){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(pageId).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));button.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function switchPage(pageId,button){try{window.spinFamilyAnalytics?.changeScreen(pageId);}catch{}document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(pageId).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));button.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
 // Anonymous participant context belongs to the active page session only.
 // Never store a child or household identifier in localStorage, cookies, or history.
 const participantAvatars={Mom:'👩',Dad:'👨',Emma:'👧',Lucas:'👦'};
@@ -562,35 +701,155 @@ function selectParticipant(member){
 }
 // Dynamic family profile controls are attached by the family profile module.
 document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>switchPage(button.dataset.page,button)));
-$('spinBtn').addEventListener('click',spin);$('againBtn').addEventListener('click',()=>{ $('results').classList.remove('open');setTimeout(spin,80);});$('closeBtn').addEventListener('click',()=>$('results').classList.remove('open'));$('acceptBtn').addEventListener('click',async()=>{
+$('spinBtn').addEventListener('click',()=>spin());$('againBtn').addEventListener('click',()=>{ $('results').classList.remove('open');setTimeout(()=>spin(lastSpinOptions),80);});$('closeBtn').addEventListener('click',closeResults);
+const timezone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+async function savePlan(result,{revisionOf,rescheduled}={}){
+ const id=crypto.randomUUID();
+ const record=Fit.savePayload(result,{id,timezone:timezone(),revisionOf,rescheduled});
+ if(!window.spinFamilyHistory?.eligible())return {id,saved:false};
+ await window.spinFamilyHistory.accept(record);
+ return {id,saved:true};
+}
+function renderKept(){
+ const panel=$('tonightPanel');
+ if(!kept){panel.hidden=true;return;}
+ panel.hidden=false;
+ const r=kept.result;
+ const first=new Date(r.items[0].start),today=new Date().toDateString()===first.toDateString();
+ $('tonightTitle').textContent=today?'Tonight’s plan':'Your plan for '+first.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
+ $('tonightMeta').textContent=formatClock(r.items[0].start)+' – '+formatClock(r.items.at(-1).end)+(kept.saved?' · saved to your family progress':' · not saved (guest)');
+ $('tonightList').replaceChildren(...r.items.map(x=>{const li=document.createElement('li');li.textContent=formatClock(x.start)+' · '+x.name+' ('+x.duration+' min)';return li;}));
+}
+$('acceptBtn').addEventListener('click',async()=>{
+ const result=currentResult;if(!result)return;
  $('results').classList.remove('open');
- const plan=currentPlan.map(x=>({name:x.name,category:x.category,durationMinutes:x.duration}));
- const record={id:currentPlanRecordId,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',
-   anchorCategory:currentAnchor,activities:plan};
- $('acceptedStatus').classList.add('show');
- if(!window.spinFamilyHistory?.eligible()){
-  $('acceptedStatus').textContent='Plan selected for tonight. Guest selections are not saved; create a Free account or sign in to save future plans and completion history.';
+ track('plan_accepted',{spinsBeforePlan:Math.min(255,spinsSinceAccepted),flow:currentFlow});spinsSinceAccepted=0;
+ const eligible=window.spinFamilyHistory?.eligible();
+ kept={result,recordId:null,saved:false};
+ $('planBBox').hidden=true;$('rescheduleBox').hidden=true;$('tonightStatus').textContent='';
+ if(!eligible){
+  renderKept();
+  showStatus('Plan kept for tonight. Guest selections are not saved; create a Free account or sign in to save future plans and completion history.');
+  $('tonightPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
   return;
  }
- $('acceptedStatus').textContent='Saving your selected plan…';
+ showStatus('Saving your plan…');renderKept();$('tonightPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
  try{
+  // Reuse the id shown with this result so retries stay idempotent.
+  const record=Fit.savePayload(result,{id:currentPlanRecordId,timezone:timezone()});
   await window.spinFamilyHistory.accept(record);
-  $('acceptedStatus').textContent='Plan saved. Mark it complete from Our family progress after you finish the activities.';
+  kept={result,recordId:currentPlanRecordId,saved:true};renderKept();
+  showStatus('Plan saved. Mark it complete from Our family progress after you finish.');
  }catch{
-  $('acceptedStatus').textContent='The plan could not be saved. No completion has been recorded. Please retry.';
+  showStatus('The plan could not be saved. No completion has been recorded.',[['Retry',()=>{currentResult=result;$('acceptBtn').click();}]]);
  }
 });
+function toggleTool(open,box,button){$(box).hidden=!open;$(button).setAttribute('aria-expanded',String(open));}
+$('planBOpen').addEventListener('click',()=>{const open=$('planBBox').hidden;toggleTool(open,'planBBox','planBOpen');toggleTool(false,'rescheduleBox','rescheduleOpen');$('planBResult').replaceChildren();if(open)$('bTime').focus();});
+$('rescheduleOpen').addEventListener('click',()=>{
+ const open=$('rescheduleBox').hidden;toggleTool(open,'rescheduleBox','rescheduleOpen');toggleTool(false,'planBBox','planBOpen');$('rescheduleResult').replaceChildren();
+ const d=new Date(Date.now()+60*60000);d.setMinutes(0,0,0);
+ const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+ $('rescheduleAt').min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+ if(!$('rescheduleAt').value)$('rescheduleAt').value=local;if(open)$('rescheduleAt').focus();
+});
+function previewList(items,changed){
+ const ol=document.createElement('ol');
+ for(const x of items){const li=document.createElement('li');li.textContent=formatClock(x.start)+' · '+x.name+' ('+x.duration+' min)'+(changed&&!changed.has(x.name)?' — new':'');ol.append(li);}
+ return ol;
+}
+function confirmRow(container,label,onConfirm){
+ const row=document.createElement('div');row.className='plan-actions';
+ const yes=document.createElement('button');yes.type='button';yes.className='text-button primary';yes.textContent=label;
+ const no=document.createElement('button');no.type='button';no.className='text-button';no.textContent='Keep current plan';
+ no.addEventListener('click',()=>{container.replaceChildren();$('tonightStatus').textContent='Your current plan is unchanged.';});
+ yes.addEventListener('click',async()=>{yes.disabled=true;no.disabled=true;try{await onConfirm();}finally{yes.disabled=false;no.disabled=false;}});
+ row.append(yes,no);container.append(row);yes.focus();
+}
+async function replaceKept(next,{rescheduled=false,event}){
+ const prior=kept;
+ if(prior.saved){
+  try{
+   const saved=await savePlan(next,{revisionOf:prior.recordId,rescheduled});
+   kept={result:next,recordId:saved.id,saved:saved.saved};
+  }catch(error){
+   const m=String(error?.message||'');
+   $('tonightStatus').textContent=m==='stale_revision'?'This plan was already changed on another screen. Reload your family progress and try again. Nothing was overwritten.':
+    m==='plan_already_completed'?'This plan is already marked complete, so it was not changed.':'The change could not be saved. Your original plan is unchanged. Please retry.';
+   return false;
+  }
+ }else kept={result:next,recordId:null,saved:false};
+ track(event,event==='plan_replanned'?{flow:'guided'}:undefined);
+ renderKept();return true;
+}
+$('planBPreview').addEventListener('click',()=>{
+ const out=$('planBResult');out.replaceChildren();
+ const changes={};
+ if($('bTime').value)changes.windowMinutes=Number($('bTime').value);
+ if($('bLow').checked)changes.energy='low';
+ if($('bHome').checked)changes.setting='home';
+ if($('bFree').checked)changes.budget='free';
+ if(!Object.keys(changes).length){out.textContent='Choose what changed first.';return;}
+ const b=Fit.planB(kept.result,changes,{catalog:Fit.catalog(custom),start:new Date()});
+ if(b.status!=='ok'){out.textContent=b.reason+(b.relaxation?' Try: '+b.relaxation.label+'.':'')+' Your current plan is unchanged.';return;}
+ const p=document.createElement('p');
+ p.textContent='Plan B '+b.why+'. Kept: '+(b.kept.join(', ')||'none')+'. Dropped: '+(b.removed.join(', ')||'none')+'.';
+ out.append(p,previewList(b.items,new Set(b.kept)));
+ confirmRow(out,'Use Plan B',async()=>{
+  if(await replaceKept(b,{event:'plan_replanned'})){out.replaceChildren();toggleTool(false,'planBBox','planBOpen');$('tonightStatus').textContent='Plan B is now tonight’s plan.'+(kept.saved?' Your earlier plan is kept in history as replaced.':'');$('planBOpen').focus();}
+ });
+});
+$('reschedulePreview').addEventListener('click',()=>{
+ const out=$('rescheduleResult');out.replaceChildren();
+ const value=$('rescheduleAt').value;
+ const r=Fit.reschedule(kept.result,value?new Date(value):NaN);
+ if(r.status!=='ok'){out.textContent=r.reason;return;}
+ const p=document.createElement('p');p.textContent='Same activities, new times.'+(r.warnings.length?' Heads up: '+r.warnings.join(' '):'');
+ out.append(p,previewList(r.items));
+ confirmRow(out,'Confirm new time',async()=>{
+  if(await replaceKept(r,{rescheduled:true,event:'plan_rescheduled'})){out.replaceChildren();toggleTool(false,'rescheduleBox','rescheduleOpen');$('tonightStatus').textContent='Plan moved to '+r.items[0].start.toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})+'.';$('rescheduleOpen').focus();}
+ });
+});
+$('copyPlan').addEventListener('click',async()=>{
+ const text=Fit.shareText(kept.result);
+ try{await navigator.clipboard.writeText(text);$('tonightStatus').textContent='Plan copied. Paste it wherever you like — nothing was sent.';}
+ catch{const area=document.createElement('textarea');area.value=text;area.readOnly=true;area.rows=6;area.style.width='100%';area.setAttribute('aria-label','Plan text to copy');$('tonightStatus').replaceChildren(area);area.select();}
+ track('plan_share_requested',{shareKind:'copy'});
+});
+$('icsPlan').addEventListener('click',()=>{
+ const ics=Fit.calendarFile(kept.result,{uidPrefix:crypto.randomUUID()});
+ const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+ const a=document.createElement('a');a.href=url;a.download='spinfamily-plan.ics';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $('tonightStatus').textContent='Calendar file downloaded. Open it to add the plan to your own calendar.';
+ track('plan_share_requested',{shareKind:'calendar'});
+});
+function historyRow(row){
+ const item=document.createElement('article');item.className='history-record';
+ const title=document.createElement('strong');title.textContent=(row.plan?.activities||[]).map(x=>x.name).join(' • ')||'Family plan';
+ const meta=document.createElement('p');meta.className='helper';
+ meta.textContent=row.status==='completed'?'Completed: '+new Date(row.completedAt).toLocaleString():
+  row.supersededBy?'Replaced by a newer plan · '+new Date(row.acceptedAt).toLocaleString():
+  'Kept: '+new Date(row.acceptedAt).toLocaleString()+' · Not marked complete';
+ item.append(title,meta);
+ const add=(text,action,cls)=>{const b=document.createElement('button');b.type='button';b.className='text-button'+(cls?' '+cls:'');b.style.margin='4px 8px 0 0';b.textContent=text;b.dataset.historyAction=action;b.dataset.planId=row.id;item.append(b);};
+ if(row.status!=='completed'&&!row.supersededBy)add('Mark complete','complete','primary');
+ if(row.status==='completed')add('Do again','again');
+ add('Delete record','delete');
+ return item;
+}
 let historyCursor=null,historyPageEpoch=0;
 window.addEventListener('spinfamily:history',event=>{
  const panel=$('progressPanel'),feed=$('historyFeedback'),list=$('historyList'),summary=$('progressSummary');
  const data=event.detail;
  historyPageEpoch++;historyCursor=null;$('historyLoadMore').hidden=true;
- if(!data){panel.hidden=true;list.replaceChildren();return;}
+ if(!data){panel.hidden=true;list.replaceChildren();historyRecords=[];$('tryDifferent').hidden=true;return;}
  panel.hidden=false;
  if(data.error){summary.textContent=data.error;list.replaceChildren();return;}
  historyCursor=typeof data.nextCursor==='string'?data.nextCursor:null;
  $('historyLoadMore').hidden=!historyCursor;
  const rows=Array.isArray(data.records)?data.records:[];
+ historyRecords=rows;$('tryDifferent').hidden=!rows.some(r=>r.status==='completed');
  const p=data.progress||{};
  summary.textContent='Completed plans: '+(p.completedPlans||0)+' · Completed days: '+(p.completedDays||0)+
   ' · Current daily streak (completed plan days): '+(p.currentDailyStreak||0)+
@@ -599,24 +858,7 @@ window.addEventListener('spinfamily:history',event=>{
  feed.textContent='';
  list.replaceChildren();
  if(!rows.length){list.textContent='No saved family plans yet. Spin and choose a plan to begin.';return;}
- rows.forEach(row=>{
-  const item=document.createElement('article');item.className='history-record';
-  const title=document.createElement('strong');
-  const names=(row.plan?.activities||[]).map(x=>x.name).join(' • ');
-  title.textContent=names||'Family plan';
-  const meta=document.createElement('p');meta.className='helper';
-  meta.textContent=(row.status==='completed'?'Completed: '+new Date(row.completedAt).toLocaleString():
-    'Selected: '+new Date(row.acceptedAt).toLocaleString()+' · Not marked complete');
-  item.append(title,meta);
-  if(row.status!=='completed'){
-   const button=document.createElement('button');button.type='button';
-   button.textContent='Mark plan complete';button.dataset.historyAction='complete';button.dataset.planId=row.id;
-   item.append(button);
-  }
-  const remove=document.createElement('button');remove.type='button';
-  remove.textContent='Delete record';remove.dataset.historyAction='delete';remove.dataset.planId=row.id;
-  item.append(remove);list.append(item);
- });
+ rows.forEach(row=>list.append(historyRow(row)));
 });
 $('historyLoadMore').addEventListener('click',async()=>{
  const button=$('historyLoadMore'),cursor=historyCursor,epoch=historyPageEpoch;
@@ -627,17 +869,8 @@ $('historyLoadMore').addEventListener('click',async()=>{
   if(epoch!==historyPageEpoch)return;
   const rows=Array.isArray(data.records)?data.records:[];
   const list=$('historyList');
-  for(const row of rows){
-   const item=document.createElement('article');item.className='history-record';
-   const title=document.createElement('strong');title.textContent=(row.plan?.activities||[]).map(x=>x.name).join(' • ')||'Family plan';
-   const meta=document.createElement('p');meta.className='helper';
-   meta.textContent=row.status==='completed'?'Completed: '+new Date(row.completedAt).toLocaleString():'Selected: '+new Date(row.acceptedAt).toLocaleString()+' · Not marked complete';
-   item.append(title,meta);
-   if(row.status!=='completed'){
-    const complete=document.createElement('button');complete.type='button';complete.textContent='Mark plan complete';complete.dataset.historyAction='complete';complete.dataset.planId=row.id;item.append(complete);
-   }
-   const remove=document.createElement('button');remove.type='button';remove.textContent='Delete record';remove.dataset.historyAction='delete';remove.dataset.planId=row.id;item.append(remove);list.append(item);
-  }
+  for(const row of rows)list.append(historyRow(row));
+  historyRecords=historyRecords.concat(rows);
   historyCursor=typeof data.nextCursor==='string'?data.nextCursor:null;
   button.hidden=!historyCursor;$('historyFeedback').textContent=rows.length?'Older plans loaded.':'No more saved plans.';
  }catch{if(epoch===historyPageEpoch)$('historyFeedback').textContent='Could not load older plans. Retry.';}
@@ -647,16 +880,29 @@ $('historyList').addEventListener('click',async event=>{
  const button=event.target.closest('button[data-history-action]');
  if(!button||button.disabled)return;
  const {historyAction:action,planId:id}=button.dataset;
+ if(action==='again'){
+  // FPE-015: an explicit "do again" of the family's own completed plan, with new times from now.
+  const record=historyRecords.find(r=>r.id===id);
+  const again=record&&Fit.fromSaved(record,Fit.catalog(custom),new Date());
+  if(!again){$('historyFeedback').textContent='That plan could not be reopened.';return;}
+  lastSpinOptions={};openResults(again,'again');return;
+ }
  if(action==='delete'&&!window.confirm('Permanently delete this saved family plan and its completion history?'))return;
  button.disabled=true;
  try{
-  if(action==='complete')await window.spinFamilyHistory.complete(id);
+  if(action==='complete'){await window.spinFamilyHistory.complete(id);track('plan_completed');}
   else await window.spinFamilyHistory.remove(id);
   $('historyFeedback').textContent=action==='complete'?'Completion saved.':'Plan record deleted.';
  }catch{
-  $('historyFeedback').textContent='Your change was not saved. Please retry.';
+  $('historyFeedback').textContent=String(button.dataset.historyAction)==='complete'?'Not saved. If this plan was replaced, mark the newer plan complete instead. Please retry.':'Your change was not saved. Please retry.';
  }finally{button.disabled=false;}
-});$('activityForm').addEventListener('submit',addActivity);document.addEventListener('keydown',e=>{if(e.key==='Escape')$('results').classList.remove('open');});renderActivities();
+});$('activityForm').addEventListener('submit',addActivity);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeResults();});
+$('tryDifferent').addEventListener('click',()=>{
+ const exclude=Fit.recentNames(historyRecords);
+ switchPage('spinPage',document.querySelector('.nav button[data-page="spinPage"]'));
+ spin({exclude});
+});
+updateGuidedSummary();renderActivities();
 </script>
 <script type="module" src="assets/plus-client.js"></script>
 </body>

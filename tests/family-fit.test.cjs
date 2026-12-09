@@ -189,3 +189,9 @@ test('save payload carries no names of people and marks mode, window and lineage
  assert.equal(body.mode,'quick');
  for(const a of body.activities)assert.deepEqual(Object.keys(a).sort(),['category','durationMinutes','name']);
 });
+test('late Out & About activities carry a plain-language caution',()=>{
+ const late=Fit.buildPlan({constraints:{mode:'guided',windowMinutes:30,setting:'out'},start:at(23)});
+ assert.equal(late.status,'ok');assert.ok(late.assumptions.some(a=>/early or late/.test(a)));
+ const ok=Fit.buildPlan({constraints:{mode:'guided',windowMinutes:30,setting:'out'},start:at(17)});
+ assert.ok(!ok.assumptions.some(a=>/early or late/.test(a)));
+});

@@ -73,6 +73,8 @@ jobs:
         run: node tests/browser-logout-state.cjs
       - name: Candidate scheduling, Plus entitlement-loss, pagination and responsive browser fixture
         run: node tests/browser-release-integration.cjs
+      - name: SF-FPE-001 friction-first journeys (guided, swap, Plan B, reschedule, share, do-again)
+        run: node tests/browser-friction-first.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

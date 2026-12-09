@@ -1,5 +1,6 @@
 import './tomorrow-client.js';
 import './family-profiles.js';
+import './product-analytics.js';
 import { signup, login, logout, getUser, handleAuthCallback, getSettings, oauthLogin } from '@netlify/identity';
 
 const byId = id => document.getElementById(id);
@@ -61,6 +62,7 @@ document.addEventListener('keydown',event=>{
     openSignIn.focus();
   }
 });
+const analytics=signedIn=>{try{window.spinFamilyAnalytics?.setAccount(signedIn);}catch{}};
 function resetActivities() {
   window.dispatchEvent(new CustomEvent('spinfamily:history',{detail:null}));
   // Clearing a household's activities on logout prevents account crossover.
@@ -99,6 +101,7 @@ async function refresh() {
   if(epoch!==generation)return;
   activeUser=user;sessionUncertain=false;
   window.spinFamilyProfiles?.activate(Boolean(activeUser));
+  analytics(Boolean(activeUser));
   checkoutReady=false;portalReady=false;
   isPlus=false;
   resetActivities();
@@ -164,6 +167,7 @@ signOut.addEventListener('click',async()=>{
   const epoch=++generation;
   logoutBusy=true;sessionUncertain=true;isPlus=false;checkoutReady=false;portalReady=false;
   window.spinFamilyProfiles?.activate(false);
+  analytics(false);
   resetActivities();updateControls();message('Signing out…');
   try{
     await logout();
@@ -205,6 +209,7 @@ deleteButton.addEventListener('click',async()=>{
   ++generation;
   try{await logout();}catch{}
   activeUser=null;sessionUncertain=false;isPlus=false;checkoutReady=false;portalReady=false;
+  analytics(false);
   window.spinFamilyProfiles?.activate(false);resetActivities();
   deleteConfirm.value='';deleteBox.open=false;deleteBusy=false;updateControls();
   message(result.loginRemoved?'Your account and family data have been deleted.':
@@ -213,12 +218,14 @@ deleteButton.addEventListener('click',async()=>{
 for(const [button,period] of [[monthly,'monthly'],[annual,'annual']]){
  button.addEventListener('click',async()=>{
   button.disabled=true;
+  window.spinFamilyAnalytics?.track('upgrade_clicked');
   try{
     const result=await api('/api/billing/checkout',{
       method:'POST',headers:{'content-type':'application/json'},
       body:JSON.stringify({period})
     });
     if(!/^https:\/\/checkout\.stripe\.com\//.test(result.url||''))throw new Error('invalid_checkout');
+    window.spinFamilyAnalytics?.track('checkout_started');
     window.location.assign(result.url);
   }catch{message('Secure checkout is not yet available. No payment was initiated.');}
   finally{button.disabled=false;}
