@@ -185,7 +185,7 @@ test('do-again and try-something-different use only the household\'s own complet
 test('save payload carries no names of people and marks mode, window and lineage',()=>{
  const p=Fit.buildPlan({anchor:'family',start:at(18)});
  const body=Fit.savePayload(p,{id:'x',timezone:'UTC',revisionOf:'y'});
- assert.deepEqual(Object.keys(body).sort(),['activities','anchorCategory','id','mode','revisionOf','timezone','windowMinutes']);
+ assert.deepEqual(Object.keys(body).sort(),['activities','anchorCategory','id','mode','revisionOf','startAt','timezone','windowMinutes']);
  assert.equal(body.mode,'quick');
  for(const a of body.activities)assert.deepEqual(Object.keys(a).sort(),['category','durationMinutes','name']);
 });

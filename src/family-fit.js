@@ -31,11 +31,11 @@
   ['chore','✨','Wipe counters',10,'low','home',0,''],
   ['chore','🧽','Quick room reset',15,'medium','home',0,''],
   ['chore','🍳','Cook together',40,'medium','home',null,'Ingredients you have or buy'],
-  ['outdoor','🚶','Take a family walk',30,'medium','out',0,'Comfortable shoes'],
-  ['outdoor','🌳','Visit the park',45,'high','out',null,'Check park hours and travel time yourself'],
-  ['outdoor','🌱','Tend the garden',30,'medium','home',0,'A garden or house plants'],
-  ['outdoor','🚲','Family bike ride',40,'high','out',0,'Bikes and helmets'],
-  ['outdoor','🌙','Go stargazing',20,'low','out',0,'A clear sky — check the weather yourself'],
+  ['outdoor','🚶','Take a family walk',30,'medium','out',0,'Comfortable shoes',[7,20.5]],
+  ['outdoor','🌳','Visit the park',45,'high','out',null,'Check park hours and travel time yourself',[8,19]],
+  ['outdoor','🌱','Tend the garden',30,'medium','home',0,'A garden or house plants',[7,20]],
+  ['outdoor','🚲','Family bike ride',40,'high','out',0,'Bikes and helmets',[7.5,19]],
+  ['outdoor','🌙','Go stargazing',20,'low','out',0,'A clear sky — check the weather yourself',[17.5,24.5]],
   ['family','🎲','Play a board game',45,'medium','home',0,'A game you own'],
   ['family','📚','Read a story together',25,'low','home',0,'A book'],
   ['family','🎨','Arts and crafts',35,'medium','home',null,'Craft supplies'],
@@ -43,11 +43,13 @@
   ['selfcare','📖','Quiet reading',30,'low','home',0,'Books'],
   ['selfcare','🧘','Family breathing break',15,'low','home',0,''],
   ['selfcare','🛁','Wind-down bath',30,'low','home',0,''],
-  ['selfcare','😴',BEDTIME,45,'low','home',0,''],
+  ['selfcare','😴',BEDTIME,45,'low','home',0,'',[18,23.5]],
   ['selfcare','🎬','Family movie night',90,'low','home',null,'A movie you can access']
- ].map(([category,icon,name,duration,energy,setting,costCents,prep])=>({
-  category,icon,name,duration,energy,setting,costCents,prep,ages:null,source:'curated'
+ ].map(([category,icon,name,duration,energy,setting,costCents,prep,hours])=>({
+  category,icon,name,duration,energy,setting,costCents,prep,ages:null,source:'curated',hours:hours||null
  }));
+ // hours = typical time-of-day suitability [from,to] in local hours (to may exceed 24).
+ // A soft ranking signal only; it is never presented as opening hours or a safety rule.
 
  function customActivity(x){
   // Custom activities only carry a name and category in the browser; everything else is unknown.
@@ -73,7 +75,10 @@
   const energy=['low','medium','high'].includes(i.energy)?i.energy:'any';
   const setting=['home','out'].includes(i.setting)?i.setting:'any';
   let budget={mode:'flexible',maxCents:null};
-  if(i.budget==='free')budget={mode:'max',maxCents:0};
+  const validMax=v=>Number.isSafeInteger(v)&&v>=0&&v<=100000;
+  // Accept canonical output as input, so normalize(normalize(x)) === normalize(x).
+  if(i.budget&&typeof i.budget==='object'&&i.budget.mode==='max'&&validMax(i.budget.maxCents))budget={mode:'max',maxCents:i.budget.maxCents};
+  else if(i.budget==='free')budget={mode:'max',maxCents:0};
   else if(Number.isSafeInteger(i.budgetMaxCents)&&i.budgetMaxCents>=0&&i.budgetMaxCents<=100000)budget={mode:'max',maxCents:i.budgetMaxCents};
   const ageBand=['0-4','5-8','9-12','13+'].includes(i.ageBand)?i.ageBand:null;
   return {mode,windowMinutes,energy,setting,budget,ageBand,exact:false};
@@ -114,7 +119,7 @@
 
  // Exhaustive bounded search (catalog ≤ 40 items, ≤ 5 activities). Deterministic for a given pickIndex.
  function search(pool,c,{anchor=null,start,prefer=[],pickIndex=0,avoidKey=''}={}){
-  const end=new Date(new Date(start).getTime()+c.windowMinutes*60000),endHour=hourOf(end);
+  const end=new Date(new Date(start).getTime()+c.windowMinutes*60000),endHour=hourOf(end),startHour=hourOf(new Date(start));
   const minTotal=c.exact?c.windowMinutes:Math.max(10,c.windowMinutes-Math.min(15,Math.round(c.windowMinutes*.25)));
   const minItems=c.windowMinutes>=90?2:1;
   const preferred=new Set(prefer.map(n=>n.toLowerCase()));
@@ -122,11 +127,16 @@
   function visit(index,total,hasAnchor){
    if(total>=minTotal&&total<=c.windowMinutes&&selected.length>=minItems&&(hasAnchor||!anchor)){
     const cats=new Set(selected.map(x=>x.category)).size;
-    if(!(c.windowMinutes>=90&&cats<2)){
+    // Category variety is a hard rule only for the established Quick Spin; in Guided it is a ranking preference.
+    if(!(c.exact&&cats<2)){
      const bedtime=selected.some(x=>x.name===BEDTIME);
      const kept=selected.filter(x=>preferred.has(x.name.toLowerCase())).length;
+     // Time-of-day fit: penalize activities placed outside their typical hours.
+     let offHours=0,cursor=startHour;
+     for(const x of sequence(selected)){const s0=cursor,e0=cursor+x.duration/60;cursor=e0;
+      if(x.hours&&(s0<x.hours[0]||e0>x.hours[1]))offHours++;}
      const score=cats*8-Math.abs(selected.length-(c.windowMinutes>=90?4:2))*4-(c.windowMinutes-total)*.5
-      -(bedtime&&(endHour<18||endHour>23)?24:0)-(selected.filter(x=>x.category==='chore').length>2?8:0)+kept*12;
+      -(bedtime&&(endHour<18||endHour>23)?24:0)-(selected.filter(x=>x.category==='chore').length>2?8:0)+kept*12-offHours*20;
      solutions.push({items:[...selected],total,score,key:selected.map(x=>x.name).sort().join('|')});
     }
    }
@@ -189,9 +199,11 @@
   return null;
  }
 
- function feasibleAnchors(list,c,exclude){
-  const {pool}=eligiblePool(list,c,exclude);
-  return CATEGORIES.filter(cat=>pool.some(a=>a.category===cat));
+ // GDR-003: a category is offered only if a COMPLETE plan containing it can be assembled.
+ function feasibleAnchors(list,c,exclude,start=new Date()){
+  const canonical=normalize(c);
+  const {pool}=eligiblePool(list,canonical,exclude);
+  return CATEGORIES.filter(cat=>pool.some(a=>a.category===cat)&&search(pool,canonical,{anchor:cat,start})!==null);
  }
 
  // Main entry. opts: {catalog, constraints, anchor, start, pickIndex, avoidKey, exclude, prefer}
@@ -205,12 +217,8 @@
    return {...base,status:'no_plan',reason:'No activities match all of your choices.',relaxation:suggestRelaxation(list,c,{start,exclude:opts.exclude})};
   }
   let anchor=CATEGORIES.includes(opts.anchor)?opts.anchor:null;
-  let found=search(pool,c,{anchor,start,prefer:opts.prefer,pickIndex:opts.pickIndex||0,avoidKey:opts.avoidKey});
-  if(!found&&anchor&&!c.exact){
-   // Guided plans may drop the landed category, but say so plainly.
-   found=search(pool,c,{start,prefer:opts.prefer,pickIndex:opts.pickIndex||0,avoidKey:opts.avoidKey});
-   if(found)base.anchorDropped=true;
-  }
+  // The landed category is never silently dropped; callers offer only feasible anchors.
+  const found=search(pool,c,{anchor,start,prefer:opts.prefer,pickIndex:opts.pickIndex||0,avoidKey:opts.avoidKey});
   if(!found){
    return {...base,status:'no_plan',reason:anchor?'No '+c.windowMinutes+'-minute plan with '+LABELS[anchor]+' fits your choices.':'No plan fits your choices.',relaxation:suggestRelaxation(list,c,{start,exclude:opts.exclude})};
   }
@@ -243,23 +251,38 @@
   return out.slice(0,opts.limit||6);
  }
  function applyReplacement(plan,index,activity){
+  const c=normalize(plan.constraints);
+  const elig=eligibility(activity,c);
+  if(!plan.items[index])throw new TypeError('constraint_violation: no activity at that position');
+  if(!elig.ok)throw new TypeError('constraint_violation: '+elig.reasons.join(', '));
+  if(plan.items.some((x,i)=>i!==index&&x.name.toLowerCase()===activity.name.toLowerCase()))throw new TypeError('constraint_violation: duplicate');
+  const nextTotal=totalOf(plan.items)-plan.items[index].duration+activity.duration;
+  if(c.exact?nextTotal!==c.windowMinutes:nextTotal>c.windowMinutes)throw new TypeError('constraint_violation: duration');
+  if(activity.name===BEDTIME&&index!==plan.items.length-1)throw new TypeError('constraint_violation: bedtime must be last');
   const items=plan.items.map(x=>({...x}));
   const before=items.map(x=>({name:x.name,start:x.start}));
   items[index]={...activity};
   const start=plan.items[0].start;
   const next=withTimes(items,start);
   const changed=next.filter((x,i)=>i!==index&&new Date(x.start).getTime()!==new Date(before[i].start).getTime()).map(x=>x.name);
-  return {...plan,items:next,total:totalOf(next),freeMinutes:plan.constraints.windowMinutes-totalOf(next),changedTimes:changed,
+  return {...plan,constraints:c,items:next,total:totalOf(next),freeMinutes:c.windowMinutes-totalOf(next),changedTimes:changed,
    assumptions:assumptions(next),replaced:{from:plan.items[index].name,to:activity.name}};
  }
 
  // FPE-013: Plan B keeps what still fits, never auto-applies.
+ // Prior hard constraints carry forward (GDR-002); only the parent's changes tighten or alter them.
+ // The scheduled start is kept unless the plan has already begun (GDR-006).
  function planB(plan,changes,opts={}){
-  const prev=plan.constraints||normalize({});
-  const merged={mode:'guided',windowMinutes:prev.windowMinutes,energy:prev.energy,setting:prev.setting,
-   budget:prev.budget.mode==='max'&&prev.budget.maxCents===0?'free':undefined,
-   budgetMaxCents:prev.budget.mode==='max'&&prev.budget.maxCents>0?prev.budget.maxCents:undefined,...changes};
-  const result=buildPlan({catalog:opts.catalog,constraints:merged,start:opts.start,prefer:plan.items.map(x=>x.name),pickIndex:0});
+  const prev=normalize(plan.constraints||{mode:'quick'});
+  const next=normalize({...prev,mode:'guided'});
+  if(changes&&WINDOWS.includes(Number(changes.windowMinutes)))next.windowMinutes=Number(changes.windowMinutes);
+  if(changes&&['low','medium','high','any'].includes(changes.energy))next.energy=changes.energy;
+  if(changes&&['home','out','any'].includes(changes.setting))next.setting=changes.setting;
+  if(changes&&changes.budget==='free')next.budget={mode:'max',maxCents:0};
+  const now=new Date(opts.now||Date.now());
+  const scheduled=plan.items&&plan.items[0]?new Date(plan.items[0].start):now;
+  const start=opts.start?new Date(opts.start):(scheduled.getTime()>now.getTime()?scheduled:now);
+  const result=buildPlan({catalog:opts.catalog,constraints:next,start,prefer:plan.items.map(x=>x.name),pickIndex:0});
   if(result.status!=='ok')return result;
   const names=new Set(result.items.map(x=>x.name));
   return {...result,kept:plan.items.filter(x=>names.has(x.name)).map(x=>x.name),
@@ -292,7 +315,7 @@
   }
   return out;
  }
- function fromSaved(record,list,start){
+ function fromSaved(record,list,start,opts={}){
   const known=new Map((list||catalog([])).map(a=>[a.name.toLowerCase(),a]));
   const items=(record?.plan?.activities||[]).map(x=>{
    const k=known.get(String(x.name).toLowerCase());
@@ -300,8 +323,14 @@
   });
   if(!items.length)return null;
   const windowMinutes=record.plan?.windowMinutes||QUICK_WINDOW;
-  return {status:'ok',items:withTimes(sequence(items),start||new Date()),total:totalOf(items),freeMinutes:Math.max(0,windowMinutes-totalOf(items)),
-   constraints:{...normalize({mode:'guided',windowMinutes}),windowMinutes:Math.max(windowMinutes,totalOf(items))},
+  const saved=record.plan?.constraints||{};
+  const constraints=record.plan?.mode==='quick'||(!record.plan?.mode&&totalOf(items)===QUICK_WINDOW&&!record.plan?.constraints)?normalize({mode:'quick'}):
+   normalize({mode:'guided',windowMinutes,energy:saved.energy,setting:saved.setting,budgetMaxCents:saved.budgetMaxCents});
+  const scheduled=opts.keepSchedule&&record.plan?.startAt?new Date(record.plan.startAt):null;
+  const begin=scheduled&&Number.isFinite(scheduled.getTime())?scheduled:(start||new Date());
+  // Saved order is the parent's accepted order; it is not re-sequenced.
+  return {status:'ok',items:withTimes(opts.keepSchedule?items:sequence(items),begin),total:totalOf(items),freeMinutes:Math.max(0,windowMinutes-totalOf(items)),
+   constraints,
    anchor:record.plan?.anchorCategory||null,why:'a plan your family completed before',assumptions:assumptions(items)};
  }
 
@@ -344,7 +373,17 @@
    activities:plan.items.map(x=>({name:x.name,category:x.category,durationMinutes:x.duration}))};
   if(plan.anchor&&plan.items.some(x=>x.category===plan.anchor))body.anchorCategory=plan.anchor;
   if(revisionOf)body.revisionOf=revisionOf;
-  if(rescheduled)body.startAt=new Date(plan.items[0].start).toISOString();
+  // GDR-006: the scheduled start is persisted on every save, so revisions and reloads keep it.
+  body.startAt=new Date(plan.items[0].start).toISOString();
+  // GDR-002: guided hard constraints persist with the plan (enumerations only).
+  const c=plan.constraints;
+  if(c&&!c.exact){
+   const keep={};
+   if(c.energy!=='any')keep.energy=c.energy;
+   if(c.setting!=='any')keep.setting=c.setting;
+   if(c.budget?.mode==='max')keep.budgetMaxCents=c.budget.maxCents;
+   if(Object.keys(keep).length)body.constraints=keep;
+  }
   return body;
  }
 
