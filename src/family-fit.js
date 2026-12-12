@@ -124,7 +124,8 @@
   const minItems=c.windowMinutes>=90?2:1;
   const preferred=new Set(prefer.map(n=>n.toLowerCase()));
   const solutions=[],selected=[];
-  function visit(index,total,hasAnchor){
+  const capCents=c.budget&&c.budget.mode==='max'?c.budget.maxCents:null;
+  function visit(index,total,hasAnchor,spent=0){
    if(total>=minTotal&&total<=c.windowMinutes&&selected.length>=minItems&&(hasAnchor||!anchor)){
     const cats=new Set(selected.map(x=>x.category)).size;
     // Category variety is a hard rule only for the established Quick Spin; in Guided it is a ranking preference.
@@ -143,7 +144,10 @@
    if(selected.length===5||total>=c.windowMinutes)return;
    for(let i=index;i<pool.length;i++){
     const item=pool[i];if(total+item.duration>c.windowMinutes)continue;
-    selected.push(item);visit(i+1,total+item.duration,hasAnchor||item.category===anchor);selected.pop();
+    // Budget maximum applies to the plan's SUM of known costs (eligible items under a cap always have a known cost).
+    const cost=capCents===null?0:item.costCents;
+    if(capCents!==null&&spent+cost>capCents)continue;
+    selected.push(item);visit(i+1,total+item.duration,hasAnchor||item.category===anchor,spent+cost);selected.pop();
    }
   }
   visit(0,0,false);
@@ -228,6 +232,7 @@
  }
 
  function totalOf(items){return items.reduce((s,x)=>s+x.duration,0);}
+ function costOf(items){return items.reduce((s,x)=>s+(x.costCents||0),0);}
 
  // FPE-010: alternatives for one activity; unaffected activities never change.
  function replacementOptions(plan,index,opts={}){
@@ -243,6 +248,7 @@
    if(!eligibility(a,c).ok)continue;
    const total=rest+a.duration;
    if(c.exact?total!==c.windowMinutes:total>c.windowMinutes)continue;
+   if(c.budget.mode==='max'&&costOf(others)+a.costCents>c.budget.maxCents)continue;
    // Bedtime may only replace the final activity.
    if(a.name===BEDTIME&&index!==items.length-1)continue;
    out.push({activity:a,timingChanged:a.duration!==old.duration,sameCategory:a.category===old.category});
@@ -259,6 +265,7 @@
   const nextTotal=totalOf(plan.items)-plan.items[index].duration+activity.duration;
   if(c.exact?nextTotal!==c.windowMinutes:nextTotal>c.windowMinutes)throw new TypeError('constraint_violation: duration');
   if(activity.name===BEDTIME&&index!==plan.items.length-1)throw new TypeError('constraint_violation: bedtime must be last');
+  if(c.budget.mode==='max'&&costOf(plan.items.filter((_,i)=>i!==index))+activity.costCents>c.budget.maxCents)throw new TypeError('constraint_violation: over budget total');
   const items=plan.items.map(x=>({...x}));
   const before=items.map(x=>({name:x.name,start:x.start}));
   items[index]={...activity};
