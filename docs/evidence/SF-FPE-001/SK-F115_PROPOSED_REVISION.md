@@ -26,6 +26,8 @@
 - **Revocation is never gated (SF-FPE-003):** a global kill-switch stops collection and opt-in, never opt-out or deletion.
 - **Aggregate caps (SF-FPE-003):** test limits on totals, not just on individual items.
 - **Rollback test (SF-FPE-003):** run the previous production code against the new schema and data in CI.
+- **One save at a time (RQ-001):** an in-flight or unconfirmed save blocks new saves rather than being replaced.
+- **Database-level invariants for rollback (RQ-001):** protect lineage with constraints/triggers so old code can't corrupt it.
 - **Consistent evidence language:** state exactly where migrations ran (local / preview branch / production) in every document.
 
 ## Stop conditions

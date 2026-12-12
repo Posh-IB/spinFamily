@@ -8,6 +8,7 @@ This is an export for Gideon / RICC (updated after SF-FPE-003; code `eb11329`, p
 |---|---|
 | AST-0087 / PORT-BASE-025 | Historical asset references for SpinFamily. Map this candidate to the existing asset; do not create a new one. |
 | SF-FPE-001 | Execution order; evidence lives in this folder. |
+| SF-FPE-RQ-001 | Hosted release qualification. Package: `HOSTED_RELEASE_QUALIFICATION.md`. Local PASS at `303343b` (RQ-04 and RQ-06 fixes); hosted RQ-02…05 handed off to the founder/Gideon; no synthetic identities created by Claude. |
 | SF-FPE-003 | Final corrective sprint (Gideon). Response: `SF-FPE-003_RESPONSE.md`. GDR-007/008/009 closed; budget-total cap; rollback compatibility tested in CI. Disposition: corrected, returned for final assurance review. |
 | SF-FPE-002 | Corrective order (Gideon). Response: `GIDEON_REVIEW_RESPONSE.md`; reproductions: `sf-fpe-002/`. Disposition: corrected, returned for independent review. |
 | RL-SKILL-SPINFAMILY-FRICTION-FIRST-001 ↔ SK-F115 | Treat as aliases of one skill (source `SpinFamily/SpinFamily_Friction_First_Product_Evolution_SKILL.md`). Reconcile the version in the master register. Proposed revision status: **Candidate**. |
