@@ -499,9 +499,14 @@ function formatClock(date){return new Date(date).toLocaleTimeString([], {hour:'n
 function track(name,options){try{window.spinFamilyAnalytics?.track(name,options);}catch{}}
 // GDR-001: every household-derived planner surface is cleared at an account boundary, and any
 // asynchronous continuation started before the boundary is ignored (plannerGen).
-let plannerGen=0,plannerSubject;
+let plannerGen=0,plannerSubject,spinTimer=null,respinTimer=null,pendingSave=null;
+const trackedSaves=new Set();
 function resetPlannerState(){
  plannerGen++;
+ // GDR-007: cancel any pending spin/respin and return the wheel controls to a ready state.
+ clearTimeout(spinTimer);clearTimeout(respinTimer);spinTimer=null;respinTimer=null;
+ $('spinBtn').disabled=false;$('spinStatus').textContent='';
+ pendingSave=null;
  kept=null;currentResult=null;currentPlan=[];replaceUndo=[];historyRecords=[];lastSpinOptions={};spinsSinceAccepted=0;
  $('results').classList.remove('open');$('planCards').replaceChildren();$('assumptionList').replaceChildren();
  $('replaceStatus').textContent='';$('undoReplace').hidden=true;
@@ -604,8 +609,13 @@ function spin(options={}){
  $('wheel').style.transform='rotate('+rotation+'deg)';
  $('spinStatus').textContent='Spinning up a little family fun…';
  spinCount++;spinsSinceAccepted++;track('wheel_spun',{flow:c.exact?'quick':'guided'});
+ const gen=plannerGen;
  // The established 2.4s spin is part of the experience; it is not shortened.
- setTimeout(()=>{showResults(anchor,constraints,options);btn.disabled=false;$('spinStatus').textContent='The wheel chose '+Fit.LABELS[anchor]+'.';},reduced?0:2400);
+ spinTimer=setTimeout(()=>{
+  spinTimer=null;
+  if(gen!==plannerGen)return; // the account changed while the wheel was spinning
+  showResults(anchor,constraints,options);btn.disabled=false;$('spinStatus').textContent='The wheel chose '+Fit.LABELS[anchor]+'.';
+ },reduced?0:2400);
 }
 function closeResults(){if(!$('results').classList.contains('open'))return;$('results').classList.remove('open');$('spinBtn').focus();}
 // FPE-010: change one activity; everything else stays where it is.
@@ -738,15 +748,20 @@ function selectParticipant(member){
 }
 // Dynamic family profile controls are attached by the family profile module.
 document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>switchPage(button.dataset.page,button)));
-$('spinBtn').addEventListener('click',()=>spin());$('againBtn').addEventListener('click',()=>{ $('results').classList.remove('open');setTimeout(()=>spin(lastSpinOptions),80);});$('closeBtn').addEventListener('click',closeResults);
+$('spinBtn').addEventListener('click',()=>spin());$('againBtn').addEventListener('click',()=>{ $('results').classList.remove('open');const gen=plannerGen;clearTimeout(respinTimer);respinTimer=setTimeout(()=>{respinTimer=null;if(gen===plannerGen)spin(lastSpinOptions);},80);});$('closeBtn').addEventListener('click',closeResults);
 const timezone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
-async function savePlan(result,{revisionOf,rescheduled}={}){
- const id=crypto.randomUUID();
- const record=Fit.savePayload(result,{id,timezone:timezone(),revisionOf,rescheduled});
- if(!window.spinFamilyHistory?.eligible())return {id,saved:false};
- await window.spinFamilyHistory.accept(record);
- return {id,saved:true};
+// GDR-008: a save is a job built ONCE (one UUID, one frozen payload) and retried as-is, so a request
+// that committed but lost its response is never turned into a second revision or acceptance.
+function saveJob(kind,result,extra={}){
+ return {kind,result,record:Object.freeze(Fit.savePayload(result,{id:extra.id||crypto.randomUUID(),timezone:timezone(),revisionOf:extra.revisionOf})),event:extra.event,onDone:extra.onDone};
 }
+async function sendSave(job){
+ const gen=plannerGen;
+ try{await window.spinFamilyHistory.accept(job.record);}
+ catch(error){return gen!==plannerGen?{stale:true}:{error};}
+ return gen!==plannerGen?{stale:true}:{ok:true};
+}
+function trackOnce(name,id,options){if(trackedSaves.has(name+':'+id))return;trackedSaves.add(name+':'+id);track(name,options);}
 function renderKept(){
  const panel=$('tonightPanel');
  if(!kept){panel.hidden=true;return;}
@@ -757,34 +772,36 @@ function renderKept(){
  $('tonightMeta').textContent=formatClock(r.items[0].start)+' – '+formatClock(r.items.at(-1).end)+(kept.saved?' · saved to your family progress':' · not saved (guest)');
  $('tonightList').replaceChildren(...r.items.map(x=>{const li=document.createElement('li');li.textContent=formatClock(x.start)+' · '+x.name+' ('+x.duration+' min)';return li;}));
 }
-$('acceptBtn').addEventListener('click',async()=>{
+$('acceptBtn').addEventListener('click',()=>{
  const result=currentResult;if(!result)return;
- const gen=plannerGen;
  $('results').classList.remove('open');
- track('plan_accepted',{spinsBeforePlan:Math.min(255,spinsSinceAccepted),flow:currentFlow});spinsSinceAccepted=0;
- const eligible=window.spinFamilyHistory?.eligible();
+ trackOnce('plan_accepted',currentPlanRecordId,{spinsBeforePlan:Math.min(255,spinsSinceAccepted),flow:currentFlow});spinsSinceAccepted=0;
  kept={result,recordId:null,saved:false};
  $('planBBox').hidden=true;$('rescheduleBox').hidden=true;$('tonightStatus').textContent='';
- if(!eligible){
+ if(!window.spinFamilyHistory?.eligible()){
   renderKept();
   showStatus('Plan kept for tonight. Guest selections are not saved; create a Free account or sign in to save future plans and completion history.');
   $('tonightPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
   return;
  }
- showStatus('Saving your plan…');renderKept();$('tonightPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
- try{
-  // Reuse the id shown with this result so retries stay idempotent.
-  const record=Fit.savePayload(result,{id:currentPlanRecordId,timezone:timezone()});
-  const recordId=record.id;
-  await window.spinFamilyHistory.accept(record);
-  if(gen!==plannerGen)return;
-  kept={result,recordId,saved:true};renderKept();
-  showStatus('Plan saved. Mark it complete from Our family progress after you finish.');
- }catch{
-  if(gen!==plannerGen)return;
-  showStatus('The plan could not be saved. No completion has been recorded.',[['Retry',()=>{currentResult=result;$('acceptBtn').click();}]]);
- }
+ // Reuse the job for this result so a retry sends the identical request.
+ const job=pendingSave&&pendingSave.kind==='keep'&&pendingSave.record.id===currentPlanRecordId?pendingSave:saveJob('keep',result,{id:currentPlanRecordId});
+ runKeep(job);
 });
+async function runKeep(job){
+ pendingSave=job;
+ showStatus('Saving your plan…');renderKept();$('tonightPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+ const out=await sendSave(job);
+ if(out.stale)return;
+ if(out.ok){
+  pendingSave=null;kept={result:job.result,recordId:job.record.id,saved:true};renderKept();
+  showStatus('Plan saved. Mark it complete from Our family progress after you finish.');
+  return;
+ }
+ const retry=[['Retry',()=>runKeep(job)]];
+ if(out.error?.uncertain)showStatus('We couldn’t confirm the save — it may already be saved. Retrying is safe and won’t create a duplicate.',retry);
+ else{pendingSave=null;showStatus('The plan could not be saved. No completion has been recorded.',[['Retry',()=>runKeep(saveJob('keep',job.result,{id:job.record.id}))]]);}
+}
 function toggleTool(open,box,button){$(box).hidden=!open;$(button).setAttribute('aria-expanded',String(open));}
 $('planBOpen').addEventListener('click',()=>{const open=$('planBBox').hidden;toggleTool(open,'planBBox','planBOpen');toggleTool(false,'rescheduleBox','rescheduleOpen');$('planBResult').replaceChildren();if(open)$('bTime').focus();});
 $('rescheduleOpen').addEventListener('click',()=>{
@@ -807,24 +824,33 @@ function confirmRow(container,label,onConfirm){
  yes.addEventListener('click',async()=>{yes.disabled=true;no.disabled=true;try{await onConfirm();}finally{yes.disabled=false;no.disabled=false;}});
  row.append(yes,no);container.append(row);yes.focus();
 }
-async function replaceKept(next,{event}){
- const prior=kept,gen=plannerGen;
+async function replaceKept(next,{event,onDone,job}={}){
+ const prior=kept;
  if(!prior)return false;
- if(prior.saved){
-  try{
-   const saved=await savePlan(next,{revisionOf:prior.recordId});
-   if(gen!==plannerGen)return false;
-   kept={result:next,recordId:saved.id,saved:saved.saved};
-  }catch(error){
-   if(gen!==plannerGen)return false;
-   const m=String(error?.message||'');
-   $('tonightStatus').textContent=m==='stale_revision'?'This plan was already changed on another screen. Reload your family progress and try again. Nothing was overwritten.':
-    m==='plan_already_completed'?'This plan is already marked complete, so it was not changed.':'The change could not be saved. Your original plan is unchanged. Please retry.';
+ if(!prior.saved){kept={result:next,recordId:null,saved:false};track(event,event==='plan_replanned'?{flow:'guided'}:undefined);renderKept();onDone?.();return true;}
+ if(pendingSave&&pendingSave!==job){$('tonightStatus').textContent='A previous change is still unconfirmed. Tap Retry on it first so nothing is duplicated.';return false;}
+ job=job||saveJob('revision',next,{revisionOf:prior.recordId,event,onDone});
+ pendingSave=job;
+ const out=await sendSave(job);
+ if(out.stale)return false;
+ if(!out.ok){
+  const m=String(out.error?.message||'');
+  if(out.error?.uncertain){
+   // Uncertain: the revision may have committed. Retry the SAME job (same UUID, same payload).
+   const box=$('tonightStatus');box.replaceChildren(document.createTextNode('We couldn’t confirm this change — it may already be saved. Retrying is safe and won’t create a duplicate. '));
+   const b=document.createElement('button');b.type='button';b.className='text-button';b.textContent='Retry';
+   b.addEventListener('click',()=>replaceKept(job.result,{job}));box.append(b);
    return false;
   }
- }else kept={result:next,recordId:null,saved:false};
- track(event,event==='plan_replanned'?{flow:'guided'}:undefined);
- renderKept();return true;
+  pendingSave=null;
+  $('tonightStatus').textContent=m==='stale_revision'?'This plan was already changed on another screen. Reload your family progress and try again. Nothing was overwritten.':
+   m==='plan_already_completed'?'This plan is already marked complete, so it was not changed.':'The change could not be saved. Your original plan is unchanged. Please retry.';
+  return false;
+ }
+ pendingSave=null;
+ kept={result:job.result,recordId:job.record.id,saved:true};
+ trackOnce(job.event,job.record.id,job.event==='plan_replanned'?{flow:'guided'}:undefined);
+ renderKept();job.onDone?.();return true;
 }
 $('planBPreview').addEventListener('click',()=>{
  const out=$('planBResult');out.replaceChildren();if(!kept)return;
@@ -841,7 +867,7 @@ $('planBPreview').addEventListener('click',()=>{
  p.textContent='Plan B '+b.why+'. Kept: '+(b.kept.join(', ')||'none')+'. Dropped: '+(b.removed.join(', ')||'none')+'.';
  out.append(p,previewList(b.items,new Set(b.kept)));
  confirmRow(out,'Use Plan B',async()=>{
-  if(await replaceKept(b,{event:'plan_replanned'})){out.replaceChildren();toggleTool(false,'planBBox','planBOpen');$('tonightStatus').textContent='Plan B is now tonight’s plan.'+(kept.saved?' Your earlier plan is kept in history as replaced.':'');$('planBOpen').focus();}
+  await replaceKept(b,{event:'plan_replanned',onDone:()=>{out.replaceChildren();toggleTool(false,'planBBox','planBOpen');$('tonightStatus').textContent='Plan B is now tonight’s plan.'+(kept.saved?' Your earlier plan is kept in history as replaced.':'');$('planBOpen').focus();}});
  });
 });
 $('reschedulePreview').addEventListener('click',()=>{
@@ -853,7 +879,7 @@ $('reschedulePreview').addEventListener('click',()=>{
  const p=document.createElement('p');p.textContent='Same activities, new times.'+(r.warnings.length?' Heads up: '+r.warnings.join(' '):'');
  out.append(p,previewList(r.items));
  confirmRow(out,'Confirm new time',async()=>{
-  if(await replaceKept(r,{event:'plan_rescheduled'})){out.replaceChildren();toggleTool(false,'rescheduleBox','rescheduleOpen');$('tonightStatus').textContent='Plan moved to '+r.items[0].start.toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})+'.';$('rescheduleOpen').focus();}
+  await replaceKept(r,{event:'plan_rescheduled',onDone:()=>{out.replaceChildren();toggleTool(false,'rescheduleBox','rescheduleOpen');$('tonightStatus').textContent='Plan moved to '+r.items[0].start.toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})+'.';$('rescheduleOpen').focus();}});
  });
 });
 $('copyPlan').addEventListener('click',async()=>{

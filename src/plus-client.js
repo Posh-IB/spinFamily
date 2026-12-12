@@ -93,11 +93,15 @@ function updateControls() {
   signUp.hidden=!signupAllowed;
   signIn.disabled=authBusy;signUp.disabled=authBusy;
 }
+// GDR-008: callers must be able to tell an UNCERTAIN outcome (no response, or a server/gateway
+// error after the request may have committed) from a CONFIRMED failure (a definite 4xx answer).
 async function api(path,options={}) {
-  const response=await fetch(path,{credentials:'same-origin',cache:'no-store',...options});
+  let response;
+  try{response=await fetch(path,{credentials:'same-origin',cache:'no-store',...options});}
+  catch{throw Object.assign(new Error('network_uncertain'),{uncertain:true,status:0});}
   let data={};
   try{data=await response.json();}catch{}
-  if(!response.ok)throw new Error(data.error||'Request failed');
+  if(!response.ok)throw Object.assign(new Error(data.error||'Request failed'),{status:response.status,uncertain:response.status>=500});
   return data;
 }
 async function refresh() {

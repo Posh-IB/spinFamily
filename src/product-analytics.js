@@ -56,8 +56,16 @@ async function setAccount(signedIn){
   const response=await fetch('/api/product/consent',{credentials:'same-origin',cache:'no-store'});
   if(!response.ok)throw Error('unavailable');
   const state=await response.json();if(epoch!==generation)return;
-  // Not activated for this deployment: the preference is not offered at all.
-  if(state.available!==true){panel.hidden=true;enabled=false;consent.checked=false;return;}
+  // Not activated for this deployment: nothing is collected. A parent who had opted in still sees
+  // their consent and can revoke it (GDR-009); everyone else is not offered the preference.
+  if(state.available!==true){
+   enabled=false;
+   if(state.enabled===true){
+    panel.hidden=false;consent.checked=true;consent.dataset.state='paused';
+    status.textContent='Measurement is paused for everyone right now, so nothing is being collected. You can still turn it off to delete what was collected.';
+   }else{panel.hidden=true;consent.checked=false;}
+   return;
+  }
   enabled=state.enabled===true;consent.checked=enabled;
   status.textContent=enabled?'Limited interaction metrics are on. Uncheck to delete collected events.':'Off by default. No activity events are being collected.';
   if(enabled){sessionId=crypto.randomUUID();emit('session_started');startVisible();if(new URL(location.href).searchParams.get('billing')==='cancel')emit('checkout_canceled');}

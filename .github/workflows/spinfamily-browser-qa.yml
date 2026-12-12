@@ -79,6 +79,8 @@ jobs:
         run: node tests/browser-account-isolation.cjs
       - name: SF-FPE-002 consent lifecycle and reschedule → Plan B → reload
         run: node tests/browser-gdr-lifecycle.cjs
+      - name: SF-FPE-003 spin timers, revision retry idempotency, revocation while disabled
+        run: node tests/browser-sf-fpe-003.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
