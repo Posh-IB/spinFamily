@@ -1,4 +1,4 @@
-# SK-F115 / RL-SKILL-SPINFAMILY-FRICTION-FIRST-001 — proposed revision (Candidate v0.2)
+# SK-F115 / RL-SKILL-SPINFAMILY-FRICTION-FIRST-001 — proposed revision (Candidate v0.3)
 
 **Status: Candidate. Not official.** Treat SK-F115 and RL-SKILL-SPINFAMILY-FRICTION-FIRST-001 as aliases of one skill; reconcile the version in the master register. This revision adds what SF-FPE-002 showed the v0.1 loop missed. No efficacy claim is made until a governed parent pilot.
 
@@ -21,6 +21,11 @@
 - **Consent as a lifecycle:** require deployment-level activation separate from user opt-in. Report revocation as done only after server confirmation. Handle missing tenant/household explicitly. Guard every async path by generation.
 - **Logical vs revision identity:** metrics count logical entities. Deletion semantics leave no dangling lineage. Retries are idempotent, including committed requests whose responses were lost.
 - **Schedule continuity:** derived plans keep the parent's scheduled time. Only an explicit action changes it. Persist it on every save and test through reload, midnight and DST.
+- **Timers are state (SF-FPE-003):** every pending timer or animation callback belongs to the account generation. Cancel it at the boundary and re-check the generation inside the callback.
+- **Requests are jobs (SF-FPE-003):** build the ID and payload once and retry them byte-identically. Classify "no response / 5xx" as *uncertain*, not failed. Emit outcome events once per record.
+- **Revocation is never gated (SF-FPE-003):** a global kill-switch stops collection and opt-in, never opt-out or deletion.
+- **Aggregate caps (SF-FPE-003):** test limits on totals, not just on individual items.
+- **Rollback test (SF-FPE-003):** run the previous production code against the new schema and data in CI.
 - **Consistent evidence language:** state exactly where migrations ran (local / preview branch / production) in every document.
 
 ## Stop conditions

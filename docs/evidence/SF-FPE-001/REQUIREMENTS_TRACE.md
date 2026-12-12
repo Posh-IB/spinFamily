@@ -1,6 +1,6 @@
 # SF-FPE-001 — Requirements trace
 
-> SF-FPE-002 corrective items GDR-001…006 and UX-1…4 are traced in `GIDEON_REVIEW_RESPONSE.md` (all PASS locally; hosted authenticated QA open). Corrections touch FPE-002 (isolation), FPE-005 (consent lifecycle, activation flag), FPE-008/010 (constraint continuity, complete-plan feasibility), FPE-011/013/014 (lineage, schedule continuity) and FPE-004 (tap targets).
+> SF-FPE-003 items GDR-007…009, budget-total cap, Plan B-after-start behaviour and rollback compatibility are traced in `SF-FPE-003_RESPONSE.md` (all PASS). SF-FPE-002 corrective items GDR-001…006 and UX-1…4 are traced in `GIDEON_REVIEW_RESPONSE.md` (all PASS locally; hosted authenticated QA open). Corrections touch FPE-002 (isolation), FPE-005 (consent lifecycle, activation flag), FPE-008/010 (constraint continuity, complete-plan feasibility), FPE-011/013/014 (lineage, schedule continuity) and FPE-004 (tap targets).
 
 Status: **PASS** = implemented and tested here · **PARTIAL** = safe slice implemented, remainder documented · **DEFERRED** = intentionally not built · **NOT RUN** = needs an environment not available here.
 Commits: `39fec77` engine + plan schema v2 · `403e889` analytics · `36cbf8c` app UI · docs commit (PR head).

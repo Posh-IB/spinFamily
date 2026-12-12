@@ -1,6 +1,6 @@
 # SF-FPE-001 — RICC reconciliation (sanitized candidate export)
 
-This is an export for Gideon / RICC (updated after SF-FPE-002; code `3a04ff3`). **No RICC record was created, changed or promoted.** Product maturity is unchanged: Pilot / In Production. This work is a **candidate** only.
+This is an export for Gideon / RICC (updated after SF-FPE-003; code `eb11329`, preview deploy `6b1cc12c…`). **No RICC record was created, changed or promoted.** Product maturity is unchanged: Pilot / In Production. This work is a **candidate** only.
 
 ## Identifiers to verify (do not duplicate)
 
@@ -8,12 +8,13 @@ This is an export for Gideon / RICC (updated after SF-FPE-002; code `3a04ff3`). 
 |---|---|
 | AST-0087 / PORT-BASE-025 | Historical asset references for SpinFamily. Map this candidate to the existing asset; do not create a new one. |
 | SF-FPE-001 | Execution order; evidence lives in this folder. |
+| SF-FPE-003 | Final corrective sprint (Gideon). Response: `SF-FPE-003_RESPONSE.md`. GDR-007/008/009 closed; budget-total cap; rollback compatibility tested in CI. Disposition: corrected, returned for final assurance review. |
 | SF-FPE-002 | Corrective order (Gideon). Response: `GIDEON_REVIEW_RESPONSE.md`; reproductions: `sf-fpe-002/`. Disposition: corrected, returned for independent review. |
 | RL-SKILL-SPINFAMILY-FRICTION-FIRST-001 ↔ SK-F115 | Treat as aliases of one skill (source `SpinFamily/SpinFamily_Friction_First_Product_Evolution_SKILL.md`). Reconcile the version in the master register. Proposed revision status: **Candidate**. |
 
 ## Evidence links (in-repo)
 
-`GIDEON_REVIEW_RESPONSE.md` (GDR-001…006, UX-1…4, deploy and migration receipts), `SK-F115_PROPOSED_REVISION.md`, `BASELINE.md`, `FRICTION_REGISTER.md` (FR-01…16), `REQUIREMENTS_TRACE.md` (FPE-001…016), `VALIDATION.md`, `RELEASE_CANDIDATE.md`, `PARENT_TEST_PROTOCOL.md` (draft), `screenshots/`, `metrics-*.json`.
+`SF-FPE-003_RESPONSE.md` (GDR-007…009, additional assurance), `GIDEON_REVIEW_RESPONSE.md` (GDR-001…006, UX-1…4, deploy and migration receipts), `SK-F115_PROPOSED_REVISION.md`, `BASELINE.md`, `FRICTION_REGISTER.md` (FR-01…16), `REQUIREMENTS_TRACE.md` (FPE-001…016), `VALIDATION.md`, `RELEASE_CANDIDATE.md`, `PARENT_TEST_PROTOCOL.md` (draft), `screenshots/`, `metrics-*.json`.
 
 ## Domain mapping
 

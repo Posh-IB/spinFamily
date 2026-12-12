@@ -1,6 +1,6 @@
 # SF-FPE-001 — Validation
 
-> **Updated for SF-FPE-002 (code `3a04ff3`).** Current totals: **121/121** unit + DB tests on disposable PostgreSQL, and **10/10 browser suites at 320/390/768/1440**. GDR reproductions and their outcomes are in `GIDEON_REVIEW_RESPONSE.md` and `sf-fpe-002/`. The sections below record the original SF-FPE-001 run (`99fa6fd`) except where marked.
+> **Updated for SF-FPE-003 (code `eb11329`).** Current totals: **125/125** unit + DB tests on disposable PostgreSQL (including rollback compatibility against `ac0ea2e`), and **11/11 browser suites at 320/390/768/1440**. SF-FPE-003 details: `SF-FPE-003_RESPONSE.md`. GDR reproductions and their outcomes are in `GIDEON_REVIEW_RESPONSE.md` and `sf-fpe-002/`. The sections below record the original SF-FPE-001 run (`99fa6fd`) except where marked.
 
 Everything here is **local and synthetic**: guest state, mocked household fixtures, and a disposable PostgreSQL 16 cluster on 127.0.0.1. No hosted environment, real account, real parent data, email, Stripe call or production database was used. **Hosted authenticated validation: NOT RUN.**
 
