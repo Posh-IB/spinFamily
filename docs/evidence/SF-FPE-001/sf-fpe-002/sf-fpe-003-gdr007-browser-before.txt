@@ -1,0 +1,12 @@
+AssertionError [ERR_ASSERTION]: spin control reset at the boundary
+
+true !== false
+
+    at <repo>/tests/browser-sf-fpe-003.cjs:149:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: true,
+  expected: false,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

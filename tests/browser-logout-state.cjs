@@ -12,13 +12,14 @@ const {chromium}=require('playwright'),{build}=require('esbuild'),assert=require
   `}));
  }}]});
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- try{for(const width of [390,1440]){
+ try{for(const width of (process.env.QA_WIDTHS?process.env.QA_WIDTHS.split(',').map(Number):[390,1440])){
   const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.__qa={user:{id:'qa_parent'},calls:0,mode:'rejected',serverUnavailable:false};});
   await page.route('https://logout-qa.example/**',async route=>{
    const url=new URL(route.request().url());
    if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:fs.readFileSync('index.html','utf8')});
+   if(url.pathname==='/assets/family-fit.js')return route.fulfill({contentType:'text/javascript',body:fs.readFileSync('src/family-fit.js','utf8')});
    if(url.pathname==='/assets/plus-client.js')return route.fulfill({contentType:'text/javascript',body:bundle.outputFiles[0].text});
    if(url.pathname==='/api/account/session'){
     const state=await page.evaluate(()=>({user:window.__qa.user,unavailable:window.__qa.serverUnavailable}));

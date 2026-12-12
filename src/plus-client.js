@@ -1,5 +1,6 @@
 import './tomorrow-client.js';
 import './family-profiles.js';
+import './product-analytics.js';
 import { signup, login, logout, getUser, handleAuthCallback, getSettings, oauthLogin } from '@netlify/identity';
 
 const byId = id => document.getElementById(id);
@@ -61,6 +62,12 @@ document.addEventListener('keydown',event=>{
     openSignIn.focus();
   }
 });
+const analytics=signedIn=>{try{window.spinFamilyAnalytics?.setAccount(signedIn);}catch{}};
+// GDR-001: one account-boundary signal. The planner clears all household-derived state when the
+// subject changes or a session ends/becomes uncertain, and ignores responses from older generations.
+function accountBoundary(reason){
+  window.dispatchEvent(new CustomEvent('spinfamily:account',{detail:{reason,subject:activeUser&&!sessionUncertain?activeUser.id:null,generation}}));
+}
 function resetActivities() {
   window.dispatchEvent(new CustomEvent('spinfamily:history',{detail:null}));
   // Clearing a household's activities on logout prevents account crossover.
@@ -86,11 +93,15 @@ function updateControls() {
   signUp.hidden=!signupAllowed;
   signIn.disabled=authBusy;signUp.disabled=authBusy;
 }
+// GDR-008: callers must be able to tell an UNCERTAIN outcome (no response, or a server/gateway
+// error after the request may have committed) from a CONFIRMED failure (a definite 4xx answer).
 async function api(path,options={}) {
-  const response=await fetch(path,{credentials:'same-origin',cache:'no-store',...options});
+  let response;
+  try{response=await fetch(path,{credentials:'same-origin',cache:'no-store',...options});}
+  catch{throw Object.assign(new Error('network_uncertain'),{uncertain:true,status:0});}
   let data={};
   try{data=await response.json();}catch{}
-  if(!response.ok)throw new Error(data.error||'Request failed');
+  if(!response.ok)throw Object.assign(new Error(data.error||'Request failed'),{status:response.status,uncertain:response.status>=500});
   return data;
 }
 async function refresh() {
@@ -98,7 +109,9 @@ async function refresh() {
   const user=await getUser();
   if(epoch!==generation)return;
   activeUser=user;sessionUncertain=false;
+  accountBoundary('refresh');
   window.spinFamilyProfiles?.activate(Boolean(activeUser));
+  analytics(Boolean(activeUser));
   checkoutReady=false;portalReady=false;
   isPlus=false;
   resetActivities();
@@ -163,7 +176,9 @@ signOut.addEventListener('click',async()=>{
   if(logoutBusy||authBusy)return;
   const epoch=++generation;
   logoutBusy=true;sessionUncertain=true;isPlus=false;checkoutReady=false;portalReady=false;
+  accountBoundary('logout');
   window.spinFamilyProfiles?.activate(false);
+  analytics(false);
   resetActivities();updateControls();message('Signing out…');
   try{
     await logout();
@@ -184,7 +199,7 @@ signOut.addEventListener('click',async()=>{
         await refresh();
         message('Sign-out did not complete. You are still signed in. Please retry.');
       }else message('Sign-out did not complete. Session status could not be verified. Please retry.');
-    }catch{sessionUncertain=true;isPlus=false;resetActivities();message('Sign-out did not complete. Session status could not be verified. Please retry.');}
+    }catch{sessionUncertain=true;isPlus=false;accountBoundary('uncertain');resetActivities();message('Sign-out did not complete. Session status could not be verified. Please retry.');}
   }finally{
     logoutBusy=false;updateControls();
   }
@@ -205,6 +220,8 @@ deleteButton.addEventListener('click',async()=>{
   ++generation;
   try{await logout();}catch{}
   activeUser=null;sessionUncertain=false;isPlus=false;checkoutReady=false;portalReady=false;
+  accountBoundary('delete');
+  analytics(false);
   window.spinFamilyProfiles?.activate(false);resetActivities();
   deleteConfirm.value='';deleteBox.open=false;deleteBusy=false;updateControls();
   message(result.loginRemoved?'Your account and family data have been deleted.':
@@ -213,12 +230,14 @@ deleteButton.addEventListener('click',async()=>{
 for(const [button,period] of [[monthly,'monthly'],[annual,'annual']]){
  button.addEventListener('click',async()=>{
   button.disabled=true;
+  window.spinFamilyAnalytics?.track('upgrade_clicked');
   try{
     const result=await api('/api/billing/checkout',{
       method:'POST',headers:{'content-type':'application/json'},
       body:JSON.stringify({period})
     });
     if(!/^https:\/\/checkout\.stripe\.com\//.test(result.url||''))throw new Error('invalid_checkout');
+    window.spinFamilyAnalytics?.track('checkout_started');
     window.location.assign(result.url);
   }catch{message('Secure checkout is not yet available. No payment was initiated.');}
   finally{button.disabled=false;}
@@ -316,6 +335,6 @@ window.spinFamilyPlus={
     }
     await handleAuthCallback();await refresh();
   }
-  catch{activeUser=null;isPlus=false;resetActivities();updateControls();
+  catch{activeUser=null;isPlus=false;accountBoundary('unavailable');analytics(false);resetActivities();updateControls();
     message('Account services are temporarily unavailable. Free activities still work.');}
 })();

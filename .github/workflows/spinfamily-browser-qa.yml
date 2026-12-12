@@ -73,6 +73,16 @@ jobs:
         run: node tests/browser-logout-state.cjs
       - name: Candidate scheduling, Plus entitlement-loss, pagination and responsive browser fixture
         run: node tests/browser-release-integration.cjs
+      - name: SF-FPE-001 friction-first journeys (guided, swap, Plan B, reschedule, share, do-again)
+        run: node tests/browser-friction-first.cjs
+      - name: SF-FPE-002 account isolation (A → logout → guest → B, delayed responses)
+        run: node tests/browser-account-isolation.cjs
+      - name: SF-FPE-002 consent lifecycle and reschedule → Plan B → reload
+        run: node tests/browser-gdr-lifecycle.cjs
+      - name: SF-FPE-003 spin timers, revision retry idempotency, revocation while disabled
+        run: node tests/browser-sf-fpe-003.cjs
+      - name: RQ-04 pending saves are never discarded or overwritten
+        run: node tests/browser-rq-recovery.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

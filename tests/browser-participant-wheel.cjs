@@ -5,7 +5,7 @@ fs.mkdirSync('qa-screenshots', {recursive:true});
 (async () => {
  const browser = await chromium.launch({headless:true,args:['--no-sandbox']});
  try {
-  for (const width of [390,768,1440]) {
+  for(const width of (process.env.QA_WIDTHS?process.env.QA_WIDTHS.split(',').map(Number):[390,768,1440])) {
    const page = await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
    const errors = [];
    page.on('pageerror',err => errors.push(err.message));
