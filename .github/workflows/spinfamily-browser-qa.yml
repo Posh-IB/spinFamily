@@ -81,6 +81,8 @@ jobs:
         run: node tests/browser-gdr-lifecycle.cjs
       - name: SF-FPE-003 spin timers, revision retry idempotency, revocation while disabled
         run: node tests/browser-sf-fpe-003.cjs
+      - name: RQ-04 pending saves are never discarded or overwritten
+        run: node tests/browser-rq-recovery.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

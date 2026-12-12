@@ -761,6 +761,10 @@ async function sendSave(job){
  catch(error){return gen!==plannerGen?{stale:true}:{error};}
  return gen!==plannerGen?{stale:true}:{ok:true};
 }
+// RQ-04: one save at a time. A save that is in flight or unconfirmed blocks starting another Keep,
+// Plan B or reschedule, so its job and retry state can never be discarded or overwritten.
+function pendingMessage(){return pendingSave?.state==='uncertain'?'A previous change is still unconfirmed. Tap Retry so nothing is lost or duplicated.':'Your plan is still being saved. Try again in a moment.';}
+function retryPending(){const job=pendingSave;if(!job||job.state!=='uncertain')return;if(job.kind==='keep')runKeep(job);else replaceKept(job.result,{job});}
 function trackOnce(name,id,options){if(trackedSaves.has(name+':'+id))return;trackedSaves.add(name+':'+id);track(name,options);}
 function renderKept(){
  const panel=$('tonightPanel');
@@ -774,6 +778,11 @@ function renderKept(){
 }
 $('acceptBtn').addEventListener('click',()=>{
  const result=currentResult;if(!result)return;
+ if(pendingSave&&!(pendingSave.kind==='keep'&&pendingSave.record.id===currentPlanRecordId)){
+  $('results').classList.remove('open');
+  showStatus(pendingMessage(),pendingSave.state==='uncertain'?[['Retry',retryPending]]:[]);
+  return;
+ }
  $('results').classList.remove('open');
  trackOnce('plan_accepted',currentPlanRecordId,{spinsBeforePlan:Math.min(255,spinsSinceAccepted),flow:currentFlow});spinsSinceAccepted=0;
  kept={result,recordId:null,saved:false};
@@ -789,7 +798,7 @@ $('acceptBtn').addEventListener('click',()=>{
  runKeep(job);
 });
 async function runKeep(job){
- pendingSave=job;
+ pendingSave=job;job.state='inflight';
  showStatus('Saving your plan…');renderKept();$('tonightPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
  const out=await sendSave(job);
  if(out.stale)return;
@@ -799,7 +808,7 @@ async function runKeep(job){
   return;
  }
  const retry=[['Retry',()=>runKeep(job)]];
- if(out.error?.uncertain)showStatus('We couldn’t confirm the save — it may already be saved. Retrying is safe and won’t create a duplicate.',retry);
+ if(out.error?.uncertain){job.state='uncertain';showStatus('We couldn’t confirm the save — it may already be saved. Retrying is safe and won’t create a duplicate.',retry);}
  else{pendingSave=null;showStatus('The plan could not be saved. No completion has been recorded.',[['Retry',()=>runKeep(saveJob('keep',job.result,{id:job.record.id}))]]);}
 }
 function toggleTool(open,box,button){$(box).hidden=!open;$(button).setAttribute('aria-expanded',String(open));}
@@ -827,15 +836,17 @@ function confirmRow(container,label,onConfirm){
 async function replaceKept(next,{event,onDone,job}={}){
  const prior=kept;
  if(!prior)return false;
+ // A Keep still in flight means the plan is not yet known to be saved: never treat it as a guest plan.
+ if(pendingSave&&pendingSave!==job){$('tonightStatus').textContent=pendingMessage();return false;}
  if(!prior.saved){kept={result:next,recordId:null,saved:false};track(event,event==='plan_replanned'?{flow:'guided'}:undefined);renderKept();onDone?.();return true;}
- if(pendingSave&&pendingSave!==job){$('tonightStatus').textContent='A previous change is still unconfirmed. Tap Retry on it first so nothing is duplicated.';return false;}
  job=job||saveJob('revision',next,{revisionOf:prior.recordId,event,onDone});
- pendingSave=job;
+ pendingSave=job;job.state='inflight';
  const out=await sendSave(job);
  if(out.stale)return false;
  if(!out.ok){
   const m=String(out.error?.message||'');
   if(out.error?.uncertain){
+   job.state='uncertain';
    // Uncertain: the revision may have committed. Retry the SAME job (same UUID, same payload).
    const box=$('tonightStatus');box.replaceChildren(document.createTextNode('We couldn’t confirm this change — it may already be saved. Retrying is safe and won’t create a duplicate. '));
    const b=document.createElement('button');b.type='button';b.className='text-button';b.textContent='Retry';
