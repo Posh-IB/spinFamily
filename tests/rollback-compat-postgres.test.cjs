@@ -35,7 +35,7 @@ test('v1/v2 records survive rollback to ac0ea2e and roll forward again',{skip:!u
   assert.equal((await call(old,{action:'accept',plan:g2})).status,422,'old code rejects v2 bodies (no partial writes)');
   assert.equal((await call(old,{action:'complete',id:g2.id})).status,200,'old code can complete the current v2 revision');
   assert.equal((await call(old,{action:'delete',id:v1.id})).status,200);
-  // Known, documented degradation: old code does not know superseded_by, so it would also complete a replaced revision.
+  // Since RQ-06, database guards also stop legacy code completing a replaced revision (see rq06-rollback-guard-postgres).
   // ---- ROLL FORWARD: candidate reads what the old code wrote ----
   page=await call(candidate);
   const byId=Object.fromEntries(page.body.records.map(r=>[r.id,r]));

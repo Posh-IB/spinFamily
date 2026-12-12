@@ -73,7 +73,7 @@ jobs:
           git fetch --no-tags --depth=1 origin ac0ea2e4be44041c40613f6b67b51bf0aa2d5744
           git worktree add /tmp/rollback-base ac0ea2e4be44041c40613f6b67b51bf0aa2d5744
           ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/rollback-base/node_modules
-          ROLLBACK_OLD_ROOT=/tmp/rollback-base node --experimental-test-module-mocks --test tests/rollback-compat-postgres.test.cjs
+          ROLLBACK_OLD_ROOT=/tmp/rollback-base node --experimental-test-module-mocks --test tests/rollback-compat-postgres.test.cjs tests/rq06-rollback-guard-postgres.test.cjs
       - name: Build production-equivalent static bundle
         run: npm run build
       - name: Verify bundled assets
