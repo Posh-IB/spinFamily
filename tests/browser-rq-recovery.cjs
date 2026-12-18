@@ -90,13 +90,13 @@ function server(){
   api.s.dropNextRevision=true;
   await page.locator('#planBOpen').click();await page.locator('#bLow').check();await page.locator('#planBPreview').click();
   await page.locator('#planBResult button.primary').click();
-  await page.waitForFunction(()=>/couldn.t confirm/i.test(document.querySelector('#tonightStatus').textContent));
+  await page.waitForFunction(()=>/couldn.t confirm/i.test(document.querySelector('#pendingSaveStatus').textContent));
   const keptBefore=await page.locator('#tonightList').innerText();
   await keepNew();
   await page.waitForFunction(()=>/still unconfirmed|retry/i.test(document.querySelector('#acceptedStatus').textContent));
   assert.equal(await page.locator('#tonightList').innerText(),keptBefore,'new plan did not replace the unresolved one');
   assert.equal(api.s.posts.filter(p=>p.body.action==='accept').length,2,'no new save while one is unresolved');
-  await page.locator('#tonightStatus button',{hasText:'Retry'}).click();
+  await page.locator('#pendingSaveRetry').click();
   await page.waitForFunction(()=>/Plan B is now/.test(document.querySelector('#tonightStatus').textContent));
   const revs=api.s.posts.filter(p=>p.body.plan?.revisionOf);
   assert.equal(revs.length,2);assert.equal(revs[0].raw,revs[1].raw,'retry state preserved');

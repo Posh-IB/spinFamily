@@ -83,6 +83,8 @@ jobs:
         run: node tests/browser-sf-fpe-003.cjs
       - name: RQ-04 pending saves are never discarded or overwritten
         run: node tests/browser-rq-recovery.cjs
+      - name: SF-RQ04-01 Retry persists through repeat confirm, cancel, copy, export; one byte-identical replay
+        run: node tests/browser-sf-rq04-01.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

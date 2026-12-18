@@ -254,6 +254,7 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
     .preview{margin:10px 0;font-size:13px}
     .preview ol{padding-left:20px;line-height:1.6}
     .notice{color:#7b341e}
+    .pending-save{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff4ec;border:1px solid #f3c7ad;color:#7b341e;font-size:13px}
     .how-it-works{font-size:13px;line-height:1.55;color:#4A5568}
     @media(max-width:760px){
      .account-bar{margin:8px 12px 0;padding:6px 10px;flex-wrap:nowrap}
@@ -387,6 +388,7 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
         <button type="button" class="text-button primary" id="reschedulePreview">Preview new times</button>
         <div class="preview" id="rescheduleResult" aria-live="polite"></div>
       </div>
+      <div id="pendingSaveStatus" class="pending-save" role="status" aria-live="polite" hidden><span id="pendingSaveText"></span> <button type="button" class="text-button" id="pendingSaveRetry">Retry</button></div>
       <p id="tonightStatus" class="helper" role="status" aria-live="polite"></p>
       <p class="helper">Copying or downloading doesn’t send anything. Shared text includes activities and times only.</p>
     </section>
@@ -506,7 +508,7 @@ function resetPlannerState(){
  // GDR-007: cancel any pending spin/respin and return the wheel controls to a ready state.
  clearTimeout(spinTimer);clearTimeout(respinTimer);spinTimer=null;respinTimer=null;
  $('spinBtn').disabled=false;$('spinStatus').textContent='';
- pendingSave=null;
+ pendingSave=null;$('pendingSaveStatus').hidden=true;
  kept=null;currentResult=null;currentPlan=[];replaceUndo=[];historyRecords=[];lastSpinOptions={};spinsSinceAccepted=0;
  $('results').classList.remove('open');$('planCards').replaceChildren();$('assumptionList').replaceChildren();
  $('replaceStatus').textContent='';$('undoReplace').hidden=true;
@@ -764,7 +766,24 @@ async function sendSave(job){
 // RQ-04: one save at a time. A save that is in flight or unconfirmed blocks starting another Keep,
 // Plan B or reschedule, so its job and retry state can never be discarded or overwritten.
 function pendingMessage(){return pendingSave?.state==='uncertain'?'A previous change is still unconfirmed. Tap Retry so nothing is lost or duplicated.':'Your plan is still being saved. Try again in a moment.';}
-function retryPending(){const job=pendingSave;if(!job||job.state!=='uncertain')return;if(job.kind==='keep')runKeep(job);else replaceKept(job.result,{job});}
+// SF-RQ04-01: the unconfirmed save owns its own status region and its single Retry button. No other
+// message (repeat confirm, cancel, copy, export, new Keep) writes to it, so Retry can't disappear.
+function renderPending(){
+ const box=$('pendingSaveStatus'),btn=$('pendingSaveRetry'),job=pendingSave;
+ if(!job||!kept){box.hidden=true;return;}
+ box.hidden=false;
+ if(job.state==='uncertain'){
+  $('pendingSaveText').textContent=job.kind==='keep'?'We couldn’t confirm that your plan was saved — it may already be saved. Retrying is safe and won’t create a duplicate.':'We couldn’t confirm this change — it may already be saved. Retrying is safe and won’t create a duplicate.';
+  btn.hidden=false;btn.disabled=false;btn.textContent='Retry';btn.setAttribute('aria-label',job.kind==='keep'?'Retry saving your plan':'Retry saving your change');
+ }else{
+  $('pendingSaveText').textContent=job.kind==='keep'?'Saving your plan…':'Saving your change…';
+  btn.hidden=job.retried!==true;btn.disabled=true;btn.textContent='Retrying…';
+ }
+}
+function retryPending(){const job=pendingSave;if(!job||job.state!=='uncertain')return;job.retried=true;if(job.kind==='keep')runKeep(job);else replaceKept(job.result,{job});}
+$('pendingSaveRetry').addEventListener('click',retryPending);
+function focusRetry(){if(pendingSave?.state==='uncertain'&&!$('pendingSaveStatus').hidden)$('pendingSaveRetry').focus();}
+function planDayLabel(items){const d=new Date(items[0].start);return new Date().toDateString()===d.toDateString()?'tonight’s plan':'your plan for '+d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});}
 function trackOnce(name,id,options){if(trackedSaves.has(name+':'+id))return;trackedSaves.add(name+':'+id);track(name,options);}
 function renderKept(){
  const panel=$('tonightPanel');
@@ -780,7 +799,7 @@ $('acceptBtn').addEventListener('click',()=>{
  const result=currentResult;if(!result)return;
  if(pendingSave&&!(pendingSave.kind==='keep'&&pendingSave.record.id===currentPlanRecordId)){
   $('results').classList.remove('open');
-  showStatus(pendingMessage(),pendingSave.state==='uncertain'?[['Retry',retryPending]]:[]);
+  showStatus(pendingMessage());renderPending();focusRetry();
   return;
  }
  $('results').classList.remove('open');
@@ -799,17 +818,16 @@ $('acceptBtn').addEventListener('click',()=>{
 });
 async function runKeep(job){
  pendingSave=job;job.state='inflight';
- showStatus('Saving your plan…');renderKept();$('tonightPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+ showStatus('Saving your plan…');renderKept();renderPending();$('tonightPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
  const out=await sendSave(job);
  if(out.stale)return;
  if(out.ok){
-  pendingSave=null;kept={result:job.result,recordId:job.record.id,saved:true};renderKept();
+  pendingSave=null;kept={result:job.result,recordId:job.record.id,saved:true};renderKept();renderPending();
   showStatus('Plan saved. Mark it complete from Our family progress after you finish.');
   return;
  }
- const retry=[['Retry',()=>runKeep(job)]];
- if(out.error?.uncertain){job.state='uncertain';showStatus('We couldn’t confirm the save — it may already be saved. Retrying is safe and won’t create a duplicate.',retry);}
- else{pendingSave=null;showStatus('The plan could not be saved. No completion has been recorded.',[['Retry',()=>runKeep(saveJob('keep',job.result,{id:job.record.id}))]]);}
+ if(out.error?.uncertain){job.state='uncertain';renderPending();showStatus('We couldn’t confirm the save. Use Retry under Tonight’s plan — it’s safe and won’t create a duplicate.');focusRetry();}
+ else{pendingSave=null;renderPending();showStatus('The plan could not be saved. No completion has been recorded.',[['Retry',()=>runKeep(saveJob('keep',job.result,{id:job.record.id}))]]);}
 }
 function toggleTool(open,box,button){$(box).hidden=!open;$(button).setAttribute('aria-expanded',String(open));}
 $('planBOpen').addEventListener('click',()=>{const open=$('planBBox').hidden;toggleTool(open,'planBBox','planBOpen');toggleTool(false,'rescheduleBox','rescheduleOpen');$('planBResult').replaceChildren();if(open)$('bTime').focus();});
@@ -829,7 +847,7 @@ function confirmRow(container,label,onConfirm){
  const row=document.createElement('div');row.className='plan-actions';
  const yes=document.createElement('button');yes.type='button';yes.className='text-button primary';yes.textContent=label;
  const no=document.createElement('button');no.type='button';no.className='text-button';no.textContent='Keep current plan';
- no.addEventListener('click',()=>{container.replaceChildren();$('tonightStatus').textContent='Your current plan is unchanged.';});
+ no.addEventListener('click',()=>{container.replaceChildren();$('tonightStatus').textContent=pendingSave?pendingMessage():'Your current plan is unchanged.';renderPending();});
  yes.addEventListener('click',async()=>{yes.disabled=true;no.disabled=true;try{await onConfirm();}finally{yes.disabled=false;no.disabled=false;}});
  row.append(yes,no);container.append(row);yes.focus();
 }
@@ -837,10 +855,10 @@ async function replaceKept(next,{event,onDone,job}={}){
  const prior=kept;
  if(!prior)return false;
  // A Keep still in flight means the plan is not yet known to be saved: never treat it as a guest plan.
- if(pendingSave&&pendingSave!==job){$('tonightStatus').textContent=pendingMessage();return false;}
+ if(pendingSave&&pendingSave!==job){$('tonightStatus').textContent=pendingMessage();renderPending();focusRetry();return false;}
  if(!prior.saved){kept={result:next,recordId:null,saved:false};track(event,event==='plan_replanned'?{flow:'guided'}:undefined);renderKept();onDone?.();return true;}
  job=job||saveJob('revision',next,{revisionOf:prior.recordId,event,onDone});
- pendingSave=job;job.state='inflight';
+ pendingSave=job;job.state='inflight';renderPending();
  const out=await sendSave(job);
  if(out.stale)return false;
  if(!out.ok){
@@ -848,18 +866,16 @@ async function replaceKept(next,{event,onDone,job}={}){
   if(out.error?.uncertain){
    job.state='uncertain';
    // Uncertain: the revision may have committed. Retry the SAME job (same UUID, same payload).
-   const box=$('tonightStatus');box.replaceChildren(document.createTextNode('We couldn’t confirm this change — it may already be saved. Retrying is safe and won’t create a duplicate. '));
-   const b=document.createElement('button');b.type='button';b.className='text-button';b.textContent='Retry';
-   b.addEventListener('click',()=>replaceKept(job.result,{job}));box.append(b);
+   $('tonightStatus').textContent='';renderPending();focusRetry();
    return false;
   }
-  pendingSave=null;
+  pendingSave=null;renderPending();
   $('tonightStatus').textContent=m==='stale_revision'?'This plan was already changed on another screen. Reload your family progress and try again. Nothing was overwritten.':
    m==='plan_already_completed'?'This plan is already marked complete, so it was not changed.':'The change could not be saved. Your original plan is unchanged. Please retry.';
   return false;
  }
  pendingSave=null;
- kept={result:job.result,recordId:job.record.id,saved:true};
+ kept={result:job.result,recordId:job.record.id,saved:true};renderPending();
  trackOnce(job.event,job.record.id,job.event==='plan_replanned'?{flow:'guided'}:undefined);
  renderKept();job.onDone?.();return true;
 }
@@ -878,7 +894,7 @@ $('planBPreview').addEventListener('click',()=>{
  p.textContent='Plan B '+b.why+'. Kept: '+(b.kept.join(', ')||'none')+'. Dropped: '+(b.removed.join(', ')||'none')+'.';
  out.append(p,previewList(b.items,new Set(b.kept)));
  confirmRow(out,'Use Plan B',async()=>{
-  await replaceKept(b,{event:'plan_replanned',onDone:()=>{out.replaceChildren();toggleTool(false,'planBBox','planBOpen');$('tonightStatus').textContent='Plan B is now tonight’s plan.'+(kept.saved?' Your earlier plan is kept in history as replaced.':'');$('planBOpen').focus();}});
+  await replaceKept(b,{event:'plan_replanned',onDone:()=>{out.replaceChildren();toggleTool(false,'planBBox','planBOpen');$('tonightStatus').textContent='Plan B is now '+planDayLabel(kept.result.items)+'.'+(kept.saved?' Your earlier plan is kept in history as replaced.':'');$('planBOpen').focus();}});
  });
 });
 $('reschedulePreview').addEventListener('click',()=>{
@@ -895,7 +911,7 @@ $('reschedulePreview').addEventListener('click',()=>{
 });
 $('copyPlan').addEventListener('click',async()=>{
  const text=Fit.shareText(kept.result);
- try{await navigator.clipboard.writeText(text);$('tonightStatus').textContent='Plan copied. Paste it wherever you like — nothing was sent.';}
+ try{await navigator.clipboard.writeText(text);$('tonightStatus').textContent='Plan copied. Paste it wherever you like — nothing was sent.'+(pendingSave?' This is your last confirmed plan; a newer change is still unconfirmed.':'');}
  catch{const area=document.createElement('textarea');area.value=text;area.readOnly=true;area.rows=6;area.style.width='100%';area.setAttribute('aria-label','Plan text to copy');$('tonightStatus').replaceChildren(area);area.select();}
  track('plan_share_requested',{shareKind:'copy'});
 });
@@ -904,7 +920,7 @@ $('icsPlan').addEventListener('click',()=>{
  const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
  const a=document.createElement('a');a.href=url;a.download='spinfamily-plan.ics';document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
- $('tonightStatus').textContent='Calendar file downloaded. Open it to add the plan to your own calendar.';
+ $('tonightStatus').textContent='Calendar file downloaded. Open it to add the plan to your own calendar.'+(pendingSave?' This is your last confirmed plan; a newer change is still unconfirmed.':'');
  track('plan_share_requested',{shareKind:'calendar'});
 });
 function historyRow(row){
