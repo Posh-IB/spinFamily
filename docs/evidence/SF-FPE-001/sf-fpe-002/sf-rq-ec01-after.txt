@@ -1,0 +1,4 @@
+SF-RQ-EC-01 after — server start-time guard
+ok 1 - PostgreSQL: future plans cannot be completed early (SF-RQ-EC-01)
+# pass 1
+# fail 0

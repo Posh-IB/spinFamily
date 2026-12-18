@@ -934,7 +934,9 @@ function historyRow(row){
   'Kept: '+new Date(row.acceptedAt).toLocaleString()+' · Not marked complete')+when+version;
  item.append(title,meta);
  const add=(text,action,cls)=>{const b=document.createElement('button');b.type='button';b.className='text-button'+(cls?' '+cls:'');b.style.margin='4px 8px 0 0';b.textContent=text;b.dataset.historyAction=action;b.dataset.planId=row.id;item.append(b);};
- if(row.status!=='completed'&&!row.supersededBy)add('Mark complete','complete','primary');
+ const notStarted=row.status!=='completed'&&!row.supersededBy&&row.plan?.startAt&&Date.parse(row.plan.startAt)>Date.now();
+ if(notStarted){const n=document.createElement('p');n.className='helper';n.textContent='You can mark this plan complete once it starts.';item.append(n);}
+ else if(row.status!=='completed'&&!row.supersededBy)add('Mark complete','complete','primary');
  if(row.status==='completed')add('Do again','again');
  add(row.revision>1||row.supersededBy?'Delete plan (all versions)':'Delete record','delete');
  return item;
@@ -1001,7 +1003,8 @@ $('historyList').addEventListener('click',async event=>{
   else await window.spinFamilyHistory.remove(id);
   $('historyFeedback').textContent=action==='complete'?'Completion saved.':'Plan record deleted.';
  }catch{
-  $('historyFeedback').textContent=String(button.dataset.historyAction)==='complete'?'Not saved. If this plan was replaced, mark the newer plan complete instead. Please retry.':'Your change was not saved. Please retry.';
+  const rec=historyRecords.find(r=>r.id===id),early=action==='complete'&&rec?.plan?.startAt&&Date.parse(rec.plan.startAt)>Date.now();
+  $('historyFeedback').textContent=early?'Not saved. You can mark this plan complete once it starts.':String(button.dataset.historyAction)==='complete'?'Not saved. If this plan was replaced, mark the newer plan complete instead. Please retry.':'Your change was not saved. Please retry.';
  }finally{button.disabled=false;}
 });$('activityForm').addEventListener('submit',addActivity);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeResults();});
 $('tryDifferent').addEventListener('click',()=>{

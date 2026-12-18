@@ -85,6 +85,8 @@ jobs:
         run: node tests/browser-rq-recovery.cjs
       - name: SF-RQ04-01 Retry persists through repeat confirm, cancel, copy, export; one byte-identical replay
         run: node tests/browser-sf-rq04-01.cjs
+      - name: SF-RQ-EC-01 future plans cannot be marked complete before they start
+        run: node tests/browser-sf-rq-ec01.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -89,11 +89,14 @@ export default async function handler(req){
   }
   if(data.action==='complete'){
    // A completion is a separate caregiver action. Timestamp is server-owned.
-   const updated=await db.query("UPDATE saved_plans SET completed_at=now(),completion_source='explicit_caregiver' WHERE household_id=$1 AND client_plan_id=$2 AND completed_at IS NULL AND superseded_by IS NULL RETURNING id",[hh.id,data.id]);
+   // SF-RQ-EC-01 (founder, Dec 18): a scheduled plan cannot be completed before its start time.
+   // startAt is normalized to an ISO instant by validateAcceptance; plans without one start when kept.
+   const updated=await db.query("UPDATE saved_plans SET completed_at=now(),completion_source='explicit_caregiver' WHERE household_id=$1 AND client_plan_id=$2 AND completed_at IS NULL AND superseded_by IS NULL AND (plan_data->>'startAt' IS NULL OR (plan_data->>'startAt')::timestamptz<=now()) RETURNING id",[hh.id,data.id]);
    if(!updated.rowCount){
-    const existing=(await db.query('SELECT id,superseded_by,completed_at FROM saved_plans WHERE household_id=$1 AND client_plan_id=$2',[hh.id,data.id])).rows[0];
+    const existing=(await db.query("SELECT id,superseded_by,completed_at,(plan_data->>'startAt' IS NOT NULL AND (plan_data->>'startAt')::timestamptz>now()) AS not_started FROM saved_plans WHERE household_id=$1 AND client_plan_id=$2",[hh.id,data.id])).rows[0];
     if(!existing)return fail('acceptance_required',404);
     if(existing.superseded_by&&!existing.completed_at)return fail('plan_superseded',409);
+    if(!existing.completed_at&&existing.not_started)return fail('plan_not_started',409);
    }
   }
   if(data.action==='delete'){
