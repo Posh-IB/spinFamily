@@ -1,6 +1,6 @@
 # SF-FPE-001 — Release candidate (revised after SF-FPE-003)
 
-**Disposition: QUALIFICATION PARTIAL (SF-FPE-RQ-001) — local qualification PASS at `e01352b` (SF-RQ04-01 closed); 108 blocked hosted cases dispositioned in `QA_DISPOSITION_2026-12-18.md`; hosted RQ-02…RQ-05 handed off to the founder / Gideon (`HOSTED_RELEASE_QUALIFICATION.md`). Draft; merge and production are not authorized.**
+**Disposition: QUALIFICATION PARTIAL (SF-FPE-RQ-001) — local qualification PASS at `8ef8e88` (SF-RQ04-01 and SF-RQ-EC-01 closed; Free-only release); 108 blocked hosted cases dispositioned in `QA_DISPOSITION_2026-12-18.md`; hosted RQ-02…RQ-05 handed off to the founder / Gideon (`HOSTED_RELEASE_QUALIFICATION.md`). Draft; merge and production are not authorized.**
 GDR-001…009 and UX-1…4 are implemented and pass locally and in CI (see `SF-FPE-003_RESPONSE.md`). One gate stays open because it was not authorized here: **hosted authenticated testing** with approved synthetic identities. This is not production-ready and has not been validated by parents.
 
 | | |

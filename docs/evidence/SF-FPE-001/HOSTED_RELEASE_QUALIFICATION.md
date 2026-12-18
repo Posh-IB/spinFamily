@@ -10,7 +10,7 @@ The founder decided (2026-12-12 00:28 ET) that the Netlify-protected hosted port
 | Reviewed by Gideon | `5ec6da56b6bb9618044abc056ee68b9c54a79bd7` |
 | Candidate after release-blocking fixes | `303343b3d15216a654679c4c7eb43d0700fe4bda` (`44872e8` RQ-04 fix, `303343b` RQ-06 guards) |
 | Protected preview deploy | `6b1cd50b8d4e0e548ccdc70d` → commit `303343b`, context `deploy-preview` |
-| SF-RQ04-01 fix (Dec 18) | `e01352b04965b513a82a968310d82da90049ae5d`, preview deploy `6b257bb4c57d5e862b59b80e` (no migrations, secret scan 0/212). **Hosted re-run should target this permalink** — see `QA_DISPOSITION_2026-12-18.md` (adds step H-9b). |
+| SF-RQ04-01 fix (Dec 18) | `e01352b04965b513a82a968310d82da90049ae5d`, preview deploy `6b257bb4c57d5e862b59b80e` (no migrations, secret scan 0/212). superseded by `8ef8e88` / deploy `6b258631514d2fe3de3432e6` (adds SF-RQ-EC-01). **Hosted re-run targets `6b258631…`** — see `QA_DISPOSITION_2026-12-18.md` (adds step H-9b). |
 | Production (unchanged) | `main` = `ac0ea2e`, deploy `6b08455d401e504a430bc5ed` |
 
 ## Founder authorizations (recorded 2026-12-12)

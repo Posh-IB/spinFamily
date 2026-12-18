@@ -45,23 +45,48 @@ Disposition codes:
 
 **Summary:** every blocked class except direct email evidence has passing local coverage. None is a known defect. All remain **unqualified on hosted** until Gideon (or the founder) runs them on `6b257bb4…`. Two classes need a founder authorization first (Plus test mode, preview analytics). No class blocks the Dec 19 check under the J01 position below, because Dec 19 does not use the candidate.
 
-## 3. Founder decisions open
+## 3. Founder decisions — resolved Dec 18 (14:07 ET)
 
-1. **Early completion of a future plan** (Gideon: "app permitted early completion of a future plan — confirm intended behavior"). Current behaviour: a kept plan for tomorrow can be marked complete today. Not changed (product freeze). Options: (a) intended — record it as accepted; (b) block completion before the plan's start time. Option (b) is a behaviour change and needs your go-ahead.
-2. **Positive Plus on preview:** authorize Stripe test-mode on deploy-preview only, or accept Free-boundary-only evidence for this release.
-3. **Preview analytics activation (H-14):** already authorized on Dec 12 for preview only. Confirm it still stands for Gideon's run.
+| # | Decision | Founder answer | Effect |
+|---|---|---|---|
+| 1 | Early completion of a future plan | **Fix** | SF-RQ-EC-01, commit `8ef8e88` (below) |
+| 2 | Positive Plus on preview | **Free only** | RQ-03.30 WAIVED for this release. No Stripe test mode on the preview. Plus is not qualified and must not be claimed. |
+| 3 | Preview-only analytics activation (H-14) | **Confirmed** | RQ-05.04…21 unblocked for Gideon: deploy-preview context only, then restore. Production stays off. |
 
-## 4. J01 Gate-1 position for the Dec 19 venue/tester check
+### SF-RQ-EC-01 — a scheduled plan cannot be completed before it starts
 
-- **Testers use production only:** `https://app.spinfamilyapp.com`, deploy `6b08455d…` = `ac0ea2e`. The PR #34 candidate is behind Netlify SSO and is **not** shown to testers.
-- **J01 describes production, not PR #34.** The Notion LSP update (Dec 17) already says the J01 summary is a historic description of existing production, not proof the new release is accepted. Keep that wording. Do not cite friction-first features, Plan B, Change time or SF-RQ04-01 as what testers saw.
-- **Gate-1 for Dec 19 = production is unchanged and reachable.** Verified today: production deploy is still `6b08455d…`, and nothing on PR #34 touched it. Plan one ≤2-minute smoke on the venue network/device before testers arrive: load, Spin, Keep as guest.
-- **Synthetic vs. parent evidence:** no result in this record is parent validation. Tester feedback on Dec 19 is about production `ac0ea2e`, not the candidate.
-- I found no written definition of "Gate-1" in the repo or Notion. If Gideon's Gate-1 means something more, send it and this section will be re-checked.
+- **Server** (`household-plans.mjs`): `complete` refuses a plan whose `startAt` is in the future with `409 plan_not_started`, and records nothing. Plans without `startAt` (kept "from now", legacy v1) and plans that have already started complete as before.
+- **UI:** history shows no **Mark complete** for a plan that hasn't started yet. It shows "You can mark this plan complete once it starts."
+- **Failing first:** `sf-rq-ec01-before.txt` (expected 409, actual 200) and `sf-rq-ec01-browser-before.txt` (Mark complete offered on tomorrow's plan).
+- **After:** `sf-rq-ec01-after.txt`; `sf-rq-ec01-browser-matrix.txt` (14/14 browser suites at 320/390/768/1440). Unit + DB: 128/128. CI on `8ef8e88`: all four jobs green, and both new tests are in CI.
+- **Rollback:** reverting to `ac0ea2e` removes the guard. That changes behaviour only and has no data-integrity impact.
+
+### New immutable hosted target (supersedes `6b257bb4…`)
+
+| | |
+|---|---|
+| Commit | `8ef8e88d3ef4ff2c68ff7af9cb37b2a88eccc099` (= `e01352b` + SF-RQ-EC-01) |
+| Deploy | `6b258631514d2fe3de3432e6`, context `deploy-preview`, DB branch `feature/sf-fpe-001-friction-first`, **no migrations**, secret scan 0 / 223 |
+| Permalink | `https://6b258631514d2fe3de3432e6--spinfamily-app.netlify.app` |
+| Production | unchanged: `6b08455d401e504a430bc5ed` = `ac0ea2e` (re-checked Dec 18 after this deploy) |
+
+Gideon's 113 case IDs are now mapped one-to-one in `RQ_CASE_LEDGER_113.md`, which also gives the committed-write method for RQ-04.20…24.
+
+## 4. J01 Gate-1 (Gideon's definition, Dec 18)
+
+**Gate-1 PASS** requires two things:
+- Production is unchanged: `app.spinfamilyapp.com` serves `6b08455d…` = `ac0ea2e`.
+- A guest smoke test succeeds **on the venue device and network** before testers begin: load the app, spin, check that a usable result appears, and Keep it with no registration or payment.
+
+Record the time, device, network type, deploy ID and outcome. Record no personal data. If the build differs or the flow fails, pause the demo and report the blocker.
+
+**Status: PENDING.** Production is unchanged as of Dec 18. Only the venue check can close Gate-1.
+
+J01 feedback covers production only. Do not show the preview or attribute candidate features to testers. Gate-1 grants no merge, publish, billing or analytics authorization.
 
 ## 5. Hosted re-run script addendum (for Gideon)
 
-Target the immutable permalink `https://6b257bb4c57d5e862b59b80e--spinfamily-app.netlify.app` (= `e01352b`). Run H-0…H-16 from `HOSTED_RELEASE_QUALIFICATION.md` with this added step:
+Target the immutable permalink `https://6b258631514d2fe3de3432e6--spinfamily-app.netlify.app` (= `8ef8e88`). Also check that tomorrow's plan shows no Mark complete (SF-RQ-EC-01). Run H-0…H-16 from `HOSTED_RELEASE_QUALIFICATION.md` with this added step:
 
 | Step | Action | Expected |
 |---|---|---|
