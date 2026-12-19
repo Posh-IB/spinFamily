@@ -59,8 +59,12 @@ const A='11111111-1111-4111-8111-111111111111',A2='33333333-3333-4333-8333-33333
     // Model a frozen tab strictly: timer callbacks that come due while suspended are dropped
     // (independent of how the fake clock treats overdue timers on a time jump), so only the
     // resume handler can reveal the action.
-    await page.evaluate(()=>{const st=window.setTimeout;window.setTimeout=(fn,ms,...a)=>st(()=>{if(!window.__suspended)fn(...a);},ms);});
+    await page.evaluate(()=>{const st=window.setTimeout;window.__diag=[];
+     window.setTimeout=(fn,ms,...a)=>st(()=>{window.__diag.push((window.__suspended?'dropped':'ran')+':timer@'+Date.now());if(!window.__suspended)fn(...a);},ms);
+     for(const t of ['focus','pageshow','visibilitychange','spinfamily:history','spinfamily:account'])(t==='visibilitychange'?document:window).addEventListener(t,()=>window.__diag.push('ev:'+t+':'+document.visibilityState+'@'+Date.now()),true);
+     new MutationObserver(m=>{if(document.querySelector('button[data-history-action="complete"]'))window.__diag.push('reveal@'+Date.now()+' stack:'+(new Error().stack||'').split('\n').slice(1,4).join('|'));}).observe(document.getElementById('historyList'),{childList:true,subtree:true});});
     await page.evaluate(([A,s])=>window.__show([window.__rec(A,s)]),[A,at(60)]);
+    {const n=await completeButtons(page).count();if(n!==0)throw Error('revealed at render; now='+(await page.evaluate(()=>Date.now()))+' start='+at(60)+' diag='+JSON.stringify(await page.evaluate(()=>window.__diag)));}
     await page.evaluate(()=>{window.__suspended=true;});
     // A suspended tab receives no focus/pageshow events and runs no timers; block the events
     // (some headless builds emit window focus) so only the resume path can reveal the action.
@@ -69,7 +73,7 @@ const A='11111111-1111-4111-8111-111111111111',A2='33333333-3333-4333-8333-33333
      for(const t of ['focus','pageshow'])window.addEventListener(t,window.__block,true);
      Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});document.dispatchEvent(new Event('visibilitychange'));});
     await page.clock.setSystemTime(T0+5000+3*3600e3);// no timers fire (suspended tab)
-    assert.equal(await completeButtons(page).count(),0,'no timer ran while suspended');
+    {const n=await completeButtons(page).count();if(n!==0)throw Error('revealed while suspended; now='+(await page.evaluate(()=>Date.now()))+' diag='+JSON.stringify(await page.evaluate(()=>window.__diag)));}
     await page.evaluate(()=>{
      window.__suspended=false;
      for(const t of ['focus','pageshow'])window.removeEventListener(t,window.__block,true);
