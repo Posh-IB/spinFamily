@@ -87,6 +87,8 @@ jobs:
         run: node tests/browser-sf-rq04-01.cjs
       - name: SF-RQ-EC-01 future plans cannot be marked complete before they start
         run: node tests/browser-sf-rq-ec01.cjs
+      - name: SF-RQ-EC-02 Mark complete appears at the scheduled start without reload; resume; no stale reveal after reschedule or account switch
+        run: node tests/browser-sf-rq-ec02.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

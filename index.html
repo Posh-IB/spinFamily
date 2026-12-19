@@ -520,7 +520,7 @@ function resetPlannerState(){
 }
 window.addEventListener('spinfamily:account',event=>{
  const d=event.detail||{};
- if(d.reason!=='refresh'||d.subject!==plannerSubject)resetPlannerState();
+ if(d.reason!=='refresh'||d.subject!==plannerSubject){cancelEligibility();resetPlannerState();}
  plannerSubject=d.subject;
 });
 function guidedChoices(){
@@ -933,19 +933,48 @@ function historyRow(row){
   row.supersededBy?'Replaced by a newer plan':
   'Kept: '+new Date(row.acceptedAt).toLocaleString()+' · Not marked complete')+when+version;
  item.append(title,meta);
- const add=(text,action,cls)=>{const b=document.createElement('button');b.type='button';b.className='text-button'+(cls?' '+cls:'');b.style.margin='4px 8px 0 0';b.textContent=text;b.dataset.historyAction=action;b.dataset.planId=row.id;item.append(b);};
+ item.dataset.planId=row.id;
+ const add=(text,action,cls)=>item.append(historyButton(text,action,cls,row.id));
  const notStarted=row.status!=='completed'&&!row.supersededBy&&row.plan?.startAt&&Date.parse(row.plan.startAt)>Date.now();
- if(notStarted){const n=document.createElement('p');n.className='helper';n.textContent='You can mark this plan complete once it starts.';item.append(n);}
+ if(notStarted){
+  // SF-RQ-EC-02: refreshEligibility() swaps this hint for Mark complete at the scheduled start.
+  item.dataset.startAt=row.plan.startAt;
+  const n=document.createElement('p');n.className='helper completion-hint';n.textContent='You can mark this plan complete once it starts.';item.append(n);
+ }
  else if(row.status!=='completed'&&!row.supersededBy)add('Mark complete','complete','primary');
  if(row.status==='completed')add('Do again','again');
  add(row.revision>1||row.supersededBy?'Delete plan (all versions)':'Delete record','delete');
  return item;
 }
+function historyButton(text,action,cls,id){const b=document.createElement('button');b.type='button';b.className='text-button'+(cls?' '+cls:'');b.style.margin='4px 8px 0 0';b.textContent=text;b.dataset.historyAction=action;b.dataset.planId=id;return b;}
+// SF-RQ-EC-02: a displayed plan becomes completable at its start time without a reload.
+// Only reveals the button (never completes); the server's plan_not_started guard stays authoritative.
+// The timer is cancelled whenever history, the session or the account changes.
+let eligibilityTimer=null,eligibilityEpoch=0;
+function cancelEligibility(){eligibilityEpoch++;clearTimeout(eligibilityTimer);eligibilityTimer=null;}
+function refreshEligibility(){
+ clearTimeout(eligibilityTimer);eligibilityTimer=null;
+ const epoch=eligibilityEpoch,now=Date.now();let next=Infinity;
+ for(const item of $('historyList').querySelectorAll('.history-record[data-start-at]')){
+  const rec=historyRecords.find(r=>r.id===item.dataset.planId);
+  const eligible=rec&&rec.status!=='completed'&&!rec.supersededBy;
+  const start=Date.parse(item.dataset.startAt);
+  if(eligible&&start>now){next=Math.min(next,start);continue;}
+  delete item.dataset.startAt;item.querySelector('.completion-hint')?.remove();
+  if(eligible&&!item.querySelector('button[data-history-action="complete"]'))
+   item.insertBefore(historyButton('Mark complete','complete','primary',rec.id),item.querySelector('button'));
+ }
+ // Long waits are re-checked hourly; a suspended tab is re-checked on resume (below).
+ if(next<Infinity)eligibilityTimer=setTimeout(()=>{if(epoch===eligibilityEpoch)refreshEligibility();},Math.min(next-now+50,3600e3));
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshEligibility();});
+window.addEventListener('pageshow',()=>refreshEligibility());
+window.addEventListener('focus',()=>refreshEligibility());
 let historyCursor=null,historyPageEpoch=0;
 window.addEventListener('spinfamily:history',event=>{
  const panel=$('progressPanel'),feed=$('historyFeedback'),list=$('historyList'),summary=$('progressSummary');
  const data=event.detail;
- historyPageEpoch++;historyCursor=null;$('historyLoadMore').hidden=true;
+ historyPageEpoch++;cancelEligibility();historyCursor=null;$('historyLoadMore').hidden=true;
  if(!data){panel.hidden=true;list.replaceChildren();historyRecords=[];$('tryDifferent').hidden=true;return;}
  panel.hidden=false;
  if(data.error){summary.textContent=data.error;list.replaceChildren();return;}
@@ -968,6 +997,7 @@ window.addEventListener('spinfamily:history',event=>{
  list.replaceChildren();
  if(!rows.length){list.textContent='No saved family plans yet. Spin and choose a plan to begin.';return;}
  rows.forEach(row=>list.append(historyRow(row)));
+ refreshEligibility();
 });
 $('historyLoadMore').addEventListener('click',async()=>{
  const button=$('historyLoadMore'),cursor=historyCursor,epoch=historyPageEpoch;
@@ -980,6 +1010,7 @@ $('historyLoadMore').addEventListener('click',async()=>{
   const list=$('historyList');
   for(const row of rows)list.append(historyRow(row));
   historyRecords=historyRecords.concat(rows);
+  refreshEligibility();
   historyCursor=typeof data.nextCursor==='string'?data.nextCursor:null;
   button.hidden=!historyCursor;$('historyFeedback').textContent=rows.length?'Older plans loaded.':'No more saved plans.';
  }catch{if(epoch===historyPageEpoch)$('historyFeedback').textContent='Could not load older plans. Retry.';}
