@@ -70,6 +70,30 @@ Disposition codes:
 | Permalink | `https://6b258631514d2fe3de3432e6--spinfamily-app.netlify.app` |
 | Production | unchanged: `6b08455d401e504a430bc5ed` = `ac0ea2e` (re-checked Dec 18 after this deploy) |
 
+### SF-RQ-EC-02 — Mark complete appears at the scheduled start without a reload (Gideon, Dec 18)
+
+- **Defect:** with history open, a plan crossing its start time stayed without Mark complete until history rendered again (0, 0, 1; expected 0, 1, 1). Introduced by SF-RQ-EC-01.
+- **Fix (`83a4e4e`):** one timer, re-armed for the earliest displayed start and re-checked at least hourly, swaps the hint for exactly one Mark complete in place. Focus and loaded history are preserved. It also re-checks on visibilitychange (visible), pageshow and focus. The timer is cancelled on every history update, logout and account switch. A row is revealed only if its current record is still open and not replaced or completed. Revealing never writes anything, and the server's `409 plan_not_started` stays authoritative.
+- **Failing first:** `sf-rq-ec02-before.txt` (0 instead of 1 on `8ef8e88`).
+- **Regression `tests/browser-sf-rq-ec02.cjs`, at 320/390/768/1440**, with a controlled clock:
+  - transition without reload
+  - background/resume (timers dropped while suspended; the test fails if the resume handler is removed)
+  - reschedule before the old deadline
+  - account switch or logout before the deadline
+  - completed and replaced rows
+  - exactly one button, and no write until a click
+- **Results:** 128/128 unit + DB, including the early-completion DB test (`sf-rq-ec02-unit-with-postgres.txt`); 15/15 browser suites, including the Retry regression (`sf-rq-ec02-browser-matrix.txt`).
+- **CI:** the first two CI runs failed in the resume case because the test was environment-sensitive under CI's headless-shell fake clock. The test was hardened in `c676d7d`, `bd58672` and `c570959`; the app is unchanged since `83a4e4e`. CI is green on `c570959`, and the browser job passed 3 runs in a row.
+
+### Current immutable hosted target (supersedes `6b258631…`)
+
+| | |
+|---|---|
+| Commit | `c570959866f1438e9c485f5ac28d055544be002d`. App code is identical to `83a4e4e`; later commits are test-only. |
+| Deploy | `6b25f512462263d7151e8805`, `deploy-preview`, DB branch `feature/sf-fpe-001-friction-first`, **no migrations**, secret scan 0 / 228 |
+| Permalink | `https://6b25f512462263d7151e8805--spinfamily-app.netlify.app` |
+| Production | unchanged: `6b08455d…` = `ac0ea2e` |
+
 Gideon's 113 case IDs are now mapped one-to-one in `RQ_CASE_LEDGER_113.md`, which also gives the committed-write method for RQ-04.20…24.
 
 ## 4. J01 Gate-1 (Gideon's definition, Dec 18)
@@ -86,7 +110,7 @@ J01 feedback covers production only. Do not show the preview or attribute candid
 
 ## 5. Hosted re-run script addendum (for Gideon)
 
-Target the immutable permalink `https://6b258631514d2fe3de3432e6--spinfamily-app.netlify.app` (= `8ef8e88`). Also check that tomorrow's plan shows no Mark complete (SF-RQ-EC-01). Run H-0…H-16 from `HOSTED_RELEASE_QUALIFICATION.md` with this added step:
+Target the immutable permalink `https://6b25f512462263d7151e8805--spinfamily-app.netlify.app` (= `c570959`). Also leave history open across a plan's start time: Mark complete must appear without a reload (SF-RQ-EC-02). Also check that tomorrow's plan shows no Mark complete (SF-RQ-EC-01). Run H-0…H-16 from `HOSTED_RELEASE_QUALIFICATION.md` with this added step:
 
 | Step | Action | Expected |
 |---|---|---|
