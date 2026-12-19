@@ -27,8 +27,17 @@ const sessionReady=()=>Boolean(activeUser)&&!logoutBusy&&!sessionUncertain;
 let activeUser = null, isPlus = false, checkoutReady=false, portalReady=false, generation=0;
 
 function message(value) { status.textContent = value; }
+// SF-RQ-02-01: Enter (and phone "Go" / password-manager autosubmit) must follow the mode the panel
+// was opened in. The implicit-submission default button is the form's only type=submit button,
+// so the submit role moves to "Create free account" in signup mode.
+function authMode(mode){
+  const signup=mode==='signup'&&signupAllowed;
+  signUp.type=signup?'submit':'button';signIn.type=signup?'button':'submit';
+  password.setAttribute('autocomplete',signup?'new-password':'current-password');
+}
 function accountPanel(open,mode='signin'){
   panel.hidden=!open;
+  if(open)authMode(mode);
   openSignIn.setAttribute('aria-expanded',String(open));
   openCreate.setAttribute('aria-expanded',String(open));
   if(open){
@@ -171,7 +180,7 @@ async function authorize(action) {
 }
 signIn.addEventListener('click',()=>authorize('login'));
 signUp.addEventListener('click',()=>authorize('signup'));
-authForm.addEventListener('submit',event=>{event.preventDefault();authorize('login');});
+authForm.addEventListener('submit',event=>{event.preventDefault();authorize(event.submitter===signUp?'signup':'login');});
 signOut.addEventListener('click',async()=>{
   if(logoutBusy||authBusy)return;
   const epoch=++generation;
@@ -324,7 +333,7 @@ window.spinFamilyPlus={
 (async()=>{
   try{
     const settings=await getSettings();
-    signupAllowed=!Boolean(settings.disableSignup);
+    signupAllowed=!Boolean(settings.disableSignup);if(!signupAllowed)authMode('signin');
     updateControls();
     if(!signupAllowed)message('Free registration is currently closed by the identity provider. Existing accounts can still sign in.');
     for(const [provider,enabled] of Object.entries(settings.providers||{})){

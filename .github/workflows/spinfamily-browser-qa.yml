@@ -89,6 +89,8 @@ jobs:
         run: node tests/browser-sf-rq-ec01.cjs
       - name: SF-RQ-EC-02 Mark complete appears at the scheduled start without reload; resume; no stale reveal after reschedule or account switch
         run: node tests/browser-sf-rq-ec02.cjs
+      - name: SF-RQ-02-01 Enter follows the account panel mode (Create account creates, Sign in signs in)
+        run: node tests/browser-sf-rq02-01.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
