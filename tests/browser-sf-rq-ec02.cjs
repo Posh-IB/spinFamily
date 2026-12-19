@@ -57,10 +57,17 @@ const A='11111111-1111-4111-8111-111111111111',A2='33333333-3333-4333-8333-33333
    // 2. Background/resume: time passes while timers are frozen; returning to the tab reveals the action.
    {const {page,errors}=await fresh();
     await page.evaluate(([A,s])=>window.__show([window.__rec(A,s)]),[A,at(60)]);
-    await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});document.dispatchEvent(new Event('visibilitychange'));});
+    // A suspended tab receives no focus/pageshow events and runs no timers; block the events
+    // (some headless builds emit window focus) so only the resume path can reveal the action.
+    await page.evaluate(()=>{
+     window.__block=e=>e.stopImmediatePropagation();
+     for(const t of ['focus','pageshow'])window.addEventListener(t,window.__block,true);
+     Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});document.dispatchEvent(new Event('visibilitychange'));});
     await page.clock.setSystemTime(T0+5000+3*3600e3);// no timers fire (suspended tab)
     assert.equal(await completeButtons(page).count(),0,'no timer ran while suspended');
-    await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'visible'});document.dispatchEvent(new Event('visibilitychange'));});
+    await page.evaluate(()=>{
+     for(const t of ['focus','pageshow'])window.removeEventListener(t,window.__block,true);
+     Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'visible'});document.dispatchEvent(new Event('visibilitychange'));});
     assert.equal(await completeButtons(page).count(),1,'revealed on resume');
     assert.deepEqual(await page.evaluate(()=>window.__qa.completed),[]);
     assert.deepEqual(errors,[]);await page.close();}
