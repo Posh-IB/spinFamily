@@ -36,6 +36,16 @@ const assert=require('node:assert/strict');
     return {hits:hits.filter(h=>h==='POST /signup'||h==='POST /token'),status,autocomplete};
    };
    const enter=p=>p.press('#plusPassword','Enter');
+   // Submission with no button must use the panel mode, including after registration closes.
+   const implicit=p=>p.locator('#plusAuthForm').evaluate(form=>form.requestSubmit());
+   for(const [open,disableSignup,expected] of [
+    ['#accountOpenCreate',false,'POST /signup'],
+    ['#accountOpenSignIn',false,'POST /token'],
+    ['#accountOpenSignIn',true,'POST /token']
+   ]){
+    const result=await run({open,act:implicit,disableSignup});
+    assert.deepEqual(result.hits,[expected],'requestSubmit() must follow the available mode exactly once');
+   }
    // 1. Create account + Enter -> signup only.
    let r=await run({open:'#accountOpenCreate',act:enter});
    assert.deepEqual(r.hits,['POST /signup'],'Create account + Enter must create the account');

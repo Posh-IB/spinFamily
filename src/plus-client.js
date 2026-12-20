@@ -178,9 +178,16 @@ async function authorize(action) {
     message((action==='signup'?'Account creation failed: ':'Sign-in failed: ')+(msg||'Check your details or try again.'));
   }finally{authBusy=false;updateControls();}
 }
-signIn.addEventListener('click',()=>authorize('login'));
-signUp.addEventListener('click',()=>authorize('signup'));
-authForm.addEventListener('submit',event=>{event.preventDefault();authorize(event.submitter===signUp?'signup':'login');});
+// A click (including keyboard activation) owns its action. Do not also submit the form.
+signIn.addEventListener('click',event=>{event.preventDefault();authorize('login');});
+signUp.addEventListener('click',event=>{event.preventDefault();if(signupAllowed)authorize('signup');});
+authForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  // requestSubmit() without a button has a null submitter. Use the active default.
+  const create=signupAllowed&&(event.submitter===signUp||
+    (event.submitter==null&&signUp.type==='submit'));
+  authorize(create?'signup':'login');
+});
 signOut.addEventListener('click',async()=>{
   if(logoutBusy||authBusy)return;
   const epoch=++generation;
