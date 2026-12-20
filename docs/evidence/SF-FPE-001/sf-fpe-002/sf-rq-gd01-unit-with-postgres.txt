@@ -1,0 +1,4 @@
+Unit + DB at SF-RQ-GD-01 local candidate (PostgreSQL 16)
+# tests 128
+# pass 128
+# fail 0

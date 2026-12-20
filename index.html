@@ -784,6 +784,9 @@ function retryPending(){const job=pendingSave;if(!job||job.state!=='uncertain')r
 $('pendingSaveRetry').addEventListener('click',retryPending);
 function focusRetry(){if(pendingSave?.state==='uncertain'&&!$('pendingSaveStatus').hidden)$('pendingSaveRetry').focus();}
 function planDayLabel(items){const d=new Date(items[0].start);return new Date().toDateString()===d.toDateString()?'tonight’s plan':'your plan for '+d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});}
+// SF-RQ-GD-01: the guest notice names the kept plan's day and follows every guest revision.
+function guestKeptNotice(items){const d=new Date(items[0].start),when=new Date().toDateString()===d.toDateString()?'tonight':d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
+ showStatus('Plan kept for '+when+'. Guest selections are not saved; create a Free account or sign in to save future plans and completion history.');}
 function trackOnce(name,id,options){if(trackedSaves.has(name+':'+id))return;trackedSaves.add(name+':'+id);track(name,options);}
 function renderKept(){
  const panel=$('tonightPanel');
@@ -808,7 +811,7 @@ $('acceptBtn').addEventListener('click',()=>{
  $('planBBox').hidden=true;$('rescheduleBox').hidden=true;$('tonightStatus').textContent='';
  if(!window.spinFamilyHistory?.eligible()){
   renderKept();
-  showStatus('Plan kept for tonight. Guest selections are not saved; create a Free account or sign in to save future plans and completion history.');
+  guestKeptNotice(result.items);
   $('tonightPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
   return;
  }
@@ -826,7 +829,7 @@ async function runKeep(job){
   showStatus('Plan saved. Mark it complete from Our family progress after you finish.');
   return;
  }
- if(out.error?.uncertain){job.state='uncertain';renderPending();showStatus('We couldn’t confirm the save. Use Retry under Tonight’s plan — it’s safe and won’t create a duplicate.');focusRetry();}
+ if(out.error?.uncertain){job.state='uncertain';renderPending();showStatus('We couldn’t confirm the save. Use Retry under '+planDayLabel(job.result.items)+' — it’s safe and won’t create a duplicate.');focusRetry();}
  else{pendingSave=null;renderPending();showStatus('The plan could not be saved. No completion has been recorded.',[['Retry',()=>runKeep(saveJob('keep',job.result,{id:job.record.id}))]]);}
 }
 function toggleTool(open,box,button){$(box).hidden=!open;$(button).setAttribute('aria-expanded',String(open));}
@@ -856,7 +859,7 @@ async function replaceKept(next,{event,onDone,job}={}){
  if(!prior)return false;
  // A Keep still in flight means the plan is not yet known to be saved: never treat it as a guest plan.
  if(pendingSave&&pendingSave!==job){$('tonightStatus').textContent=pendingMessage();renderPending();focusRetry();return false;}
- if(!prior.saved){kept={result:next,recordId:null,saved:false};track(event,event==='plan_replanned'?{flow:'guided'}:undefined);renderKept();onDone?.();return true;}
+ if(!prior.saved){kept={result:next,recordId:null,saved:false};track(event,event==='plan_replanned'?{flow:'guided'}:undefined);renderKept();guestKeptNotice(next.items);onDone?.();return true;}
  job=job||saveJob('revision',next,{revisionOf:prior.recordId,event,onDone});
  pendingSave=job;job.state='inflight';renderPending();
  const out=await sendSave(job);

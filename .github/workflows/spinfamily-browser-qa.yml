@@ -91,6 +91,8 @@ jobs:
         run: node tests/browser-sf-rq-ec02.cjs
       - name: SF-RQ-02-01 Enter follows the account panel mode (Create account creates, Sign in signs in)
         run: node tests/browser-sf-rq02-01.cjs
+      - name: SF-RQ-GD-01 guest notice names the kept plan's day after a future move, Plan B and return to today
+        run: node tests/browser-sf-rq-gd01.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
