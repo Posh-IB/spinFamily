@@ -1,0 +1,5 @@
+Unit + DB at SF-RQ-EC-02 candidate (PostgreSQL 16)
+# tests 128
+# pass 128
+# fail 0
+# skipped 0

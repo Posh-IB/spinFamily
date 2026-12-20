@@ -1,0 +1,2 @@
+SF-RQ-EC-01 browser, failing first (UI at e01352b)
+AssertionError [ERR_ASSERTION]: future plan offers no Mark complete

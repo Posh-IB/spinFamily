@@ -1,5 +1,6 @@
 import './tomorrow-client.js';
 import './family-profiles.js';
+import './product-analytics.js';
 import { signup, login, logout, getUser, handleAuthCallback, getSettings, oauthLogin } from '@netlify/identity';
 
 const byId = id => document.getElementById(id);
@@ -26,8 +27,17 @@ const sessionReady=()=>Boolean(activeUser)&&!logoutBusy&&!sessionUncertain;
 let activeUser = null, isPlus = false, checkoutReady=false, portalReady=false, generation=0;
 
 function message(value) { status.textContent = value; }
+// SF-RQ-02-01: Enter (and phone "Go" / password-manager autosubmit) must follow the mode the panel
+// was opened in. The implicit-submission default button is the form's only type=submit button,
+// so the submit role moves to "Create free account" in signup mode.
+function authMode(mode){
+  const signup=mode==='signup'&&signupAllowed;
+  signUp.type=signup?'submit':'button';signIn.type=signup?'button':'submit';
+  password.setAttribute('autocomplete',signup?'new-password':'current-password');
+}
 function accountPanel(open,mode='signin'){
   panel.hidden=!open;
+  if(open)authMode(mode);
   openSignIn.setAttribute('aria-expanded',String(open));
   openCreate.setAttribute('aria-expanded',String(open));
   if(open){
@@ -61,6 +71,12 @@ document.addEventListener('keydown',event=>{
     openSignIn.focus();
   }
 });
+const analytics=signedIn=>{try{window.spinFamilyAnalytics?.setAccount(signedIn);}catch{}};
+// GDR-001: one account-boundary signal. The planner clears all household-derived state when the
+// subject changes or a session ends/becomes uncertain, and ignores responses from older generations.
+function accountBoundary(reason){
+  window.dispatchEvent(new CustomEvent('spinfamily:account',{detail:{reason,subject:activeUser&&!sessionUncertain?activeUser.id:null,generation}}));
+}
 function resetActivities() {
   window.dispatchEvent(new CustomEvent('spinfamily:history',{detail:null}));
   // Clearing a household's activities on logout prevents account crossover.
@@ -86,11 +102,15 @@ function updateControls() {
   signUp.hidden=!signupAllowed;
   signIn.disabled=authBusy;signUp.disabled=authBusy;
 }
+// GDR-008: callers must be able to tell an UNCERTAIN outcome (no response, or a server/gateway
+// error after the request may have committed) from a CONFIRMED failure (a definite 4xx answer).
 async function api(path,options={}) {
-  const response=await fetch(path,{credentials:'same-origin',cache:'no-store',...options});
+  let response;
+  try{response=await fetch(path,{credentials:'same-origin',cache:'no-store',...options});}
+  catch{throw Object.assign(new Error('network_uncertain'),{uncertain:true,status:0});}
   let data={};
   try{data=await response.json();}catch{}
-  if(!response.ok)throw new Error(data.error||'Request failed');
+  if(!response.ok)throw Object.assign(new Error(data.error||'Request failed'),{status:response.status,uncertain:response.status>=500});
   return data;
 }
 async function refresh() {
@@ -98,7 +118,9 @@ async function refresh() {
   const user=await getUser();
   if(epoch!==generation)return;
   activeUser=user;sessionUncertain=false;
+  accountBoundary('refresh');
   window.spinFamilyProfiles?.activate(Boolean(activeUser));
+  analytics(Boolean(activeUser));
   checkoutReady=false;portalReady=false;
   isPlus=false;
   resetActivities();
@@ -156,14 +178,23 @@ async function authorize(action) {
     message((action==='signup'?'Account creation failed: ':'Sign-in failed: ')+(msg||'Check your details or try again.'));
   }finally{authBusy=false;updateControls();}
 }
-signIn.addEventListener('click',()=>authorize('login'));
-signUp.addEventListener('click',()=>authorize('signup'));
-authForm.addEventListener('submit',event=>{event.preventDefault();authorize('login');});
+// A click (including keyboard activation) owns its action. Do not also submit the form.
+signIn.addEventListener('click',event=>{event.preventDefault();authorize('login');});
+signUp.addEventListener('click',event=>{event.preventDefault();if(signupAllowed)authorize('signup');});
+authForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  // requestSubmit() without a button has a null submitter. Use the active default.
+  const create=signupAllowed&&(event.submitter===signUp||
+    (event.submitter==null&&signUp.type==='submit'));
+  authorize(create?'signup':'login');
+});
 signOut.addEventListener('click',async()=>{
   if(logoutBusy||authBusy)return;
   const epoch=++generation;
   logoutBusy=true;sessionUncertain=true;isPlus=false;checkoutReady=false;portalReady=false;
+  accountBoundary('logout');
   window.spinFamilyProfiles?.activate(false);
+  analytics(false);
   resetActivities();updateControls();message('Signing out…');
   try{
     await logout();
@@ -184,7 +215,7 @@ signOut.addEventListener('click',async()=>{
         await refresh();
         message('Sign-out did not complete. You are still signed in. Please retry.');
       }else message('Sign-out did not complete. Session status could not be verified. Please retry.');
-    }catch{sessionUncertain=true;isPlus=false;resetActivities();message('Sign-out did not complete. Session status could not be verified. Please retry.');}
+    }catch{sessionUncertain=true;isPlus=false;accountBoundary('uncertain');resetActivities();message('Sign-out did not complete. Session status could not be verified. Please retry.');}
   }finally{
     logoutBusy=false;updateControls();
   }
@@ -205,6 +236,8 @@ deleteButton.addEventListener('click',async()=>{
   ++generation;
   try{await logout();}catch{}
   activeUser=null;sessionUncertain=false;isPlus=false;checkoutReady=false;portalReady=false;
+  accountBoundary('delete');
+  analytics(false);
   window.spinFamilyProfiles?.activate(false);resetActivities();
   deleteConfirm.value='';deleteBox.open=false;deleteBusy=false;updateControls();
   message(result.loginRemoved?'Your account and family data have been deleted.':
@@ -213,12 +246,14 @@ deleteButton.addEventListener('click',async()=>{
 for(const [button,period] of [[monthly,'monthly'],[annual,'annual']]){
  button.addEventListener('click',async()=>{
   button.disabled=true;
+  window.spinFamilyAnalytics?.track('upgrade_clicked');
   try{
     const result=await api('/api/billing/checkout',{
       method:'POST',headers:{'content-type':'application/json'},
       body:JSON.stringify({period})
     });
     if(!/^https:\/\/checkout\.stripe\.com\//.test(result.url||''))throw new Error('invalid_checkout');
+    window.spinFamilyAnalytics?.track('checkout_started');
     window.location.assign(result.url);
   }catch{message('Secure checkout is not yet available. No payment was initiated.');}
   finally{button.disabled=false;}
@@ -305,7 +340,7 @@ window.spinFamilyPlus={
 (async()=>{
   try{
     const settings=await getSettings();
-    signupAllowed=!Boolean(settings.disableSignup);
+    signupAllowed=!Boolean(settings.disableSignup);if(!signupAllowed)authMode('signin');
     updateControls();
     if(!signupAllowed)message('Free registration is currently closed by the identity provider. Existing accounts can still sign in.');
     for(const [provider,enabled] of Object.entries(settings.providers||{})){
@@ -316,6 +351,6 @@ window.spinFamilyPlus={
     }
     await handleAuthCallback();await refresh();
   }
-  catch{activeUser=null;isPlus=false;resetActivities();updateControls();
+  catch{activeUser=null;isPlus=false;accountBoundary('unavailable');analytics(false);resetActivities();updateControls();
     message('Account services are temporarily unavailable. Free activities still work.');}
 })();

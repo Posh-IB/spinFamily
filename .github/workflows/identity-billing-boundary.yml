@@ -35,6 +35,10 @@ jobs:
           node --check netlify/functions/plus-portal.mjs
           node --check netlify/functions/stripe-webhook.mjs
           node --check netlify/functions/custom-activity.cjs
+          node --check netlify/functions/household-plans.mjs
+          node --check netlify/functions/product-events.mjs
+          node --check netlify/functions/product-consent.mjs
+          node --check netlify/functions/product-events-retention.mjs
   database-migration-tests:
     runs-on: ubuntu-latest
     permissions:
@@ -64,6 +68,12 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run schema integration and boundary tests
         run: npm test
+      - name: Rollback compatibility against production baseline ac0ea2e (SF-FPE-003)
+        run: |
+          git fetch --no-tags --depth=1 origin ac0ea2e4be44041c40613f6b67b51bf0aa2d5744
+          git worktree add /tmp/rollback-base ac0ea2e4be44041c40613f6b67b51bf0aa2d5744
+          ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/rollback-base/node_modules
+          ROLLBACK_OLD_ROOT=/tmp/rollback-base node --experimental-test-module-mocks --test tests/rollback-compat-postgres.test.cjs tests/rq06-rollback-guard-postgres.test.cjs
       - name: Build production-equivalent static bundle
         run: npm run build
       - name: Verify bundled assets
