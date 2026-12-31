@@ -328,7 +328,7 @@ window.spinFamilyPlus={
     for(const [provider,enabled] of Object.entries(settings.providers||{})){
       if(!enabled||provider==='email')continue;
       const button=document.createElement('button');button.type='button';
-      button.textContent='Continue with '+provider;
+      button.textContent='Continue with '+(provider==='google'?'Google':provider);
       button.addEventListener('click',()=>oauthLogin(provider));authForm.append(button);
     }
     await handleAuthCallback();await refresh();

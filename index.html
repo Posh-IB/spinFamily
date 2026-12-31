@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="SpinFamily is a family evening-planning prototype that uses a playful wheel and curated activity categories to reduce decision fatigue.">
+  <meta name="description" content="Spin the wheel for a two-hour family plan, explore local events and save your family’s favorites and progress with SpinFamily.">
   <meta name="theme-color" content="#FF6B6B">
+  <link rel="canonical" href="https://app.spinfamilyapp.com/">
   <title>SpinFamily — Family Evening Planner</title>
   <link rel="icon" href="/assets/icons/favicon.ico" sizes="any">
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
@@ -20,7 +21,6 @@
     .app{max-width:414px;margin:0 auto;min-height:100vh;background:var(--background);box-shadow:0 0 40px rgba(0,0,0,.08);padding-bottom:88px}
     .header{padding:28px 20px 22px;text-align:center;background:linear-gradient(135deg,var(--primary),#FF8E8E);border-radius:0 0 28px 28px;color:#fff}
     .header h1{font-size:29px;font-weight:800;letter-spacing:.4px}.header p{font-size:14px;margin-top:6px;line-height:1.4;color:rgba(255,255,255,.94)}
-    .prototype-note{margin:14px 15px 0;padding:12px 14px;border:1px solid #F6AD55;background:#FFFAF0;border-radius:14px;color:#744210;font-size:12px;line-height:1.45}
     .card{background:#fff;margin:15px;padding:16px;border-radius:20px;box-shadow:var(--shadow)}
     .card-title{font-size:14px;font-weight:800;margin-bottom:12px;color:#4A5568}
     .members{display:flex;gap:10px;overflow-x:auto;padding-bottom:3px}.member{border:2px solid transparent;background:transparent;border-radius:16px;padding:5px 7px;cursor:pointer;color:var(--text)}
@@ -91,7 +91,6 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
 .nav button{display:flex;align-items:center;flex-direction:column;gap:2px;min-width:82px;border-radius:14px;font-size:12px;color:var(--navy);min-height:55px}
 .nav button span{font-size:20px;margin:0;line-height:1.2}
 .nav button.active{background:#fff0e8;color:#eb495e;box-shadow:inset 0 -3px 0 #ff6569}
-.prototype-note{max-width:820px;margin:13px auto 0;padding:9px 14px;font-size:11px;line-height:1.45;background:#fffaf0e5;border-color:#ecdcb4}
 #spinPage{position:relative;display:none;grid-template-columns:minmax(260px,.8fr) minmax(380px,1.2fr);gap:0;align-items:center;min-height:560px;margin:0;background:radial-gradient(ellipse at 80% 55%,#fff0d9 5%,transparent 53%),linear-gradient(115deg,#fbe8d9,#ffefdf)}
 #spinPage.active{display:grid}
 .welcome-hero{grid-column:1;grid-row:1;padding:26px 10px 10px 40px;align-self:end}
@@ -216,6 +215,16 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
     #deleteAccount{display:block;margin-top:10px;background:#9B2C2C;color:#fff}
     .account-bar button:focus-visible,#plusAccountPanel button:focus-visible{outline:3px solid #f58469;outline-offset:2px}
 
+    .policy-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;font-size:13px}
+    .policy-links a,.about a{color:#10566a;font-weight:800;text-underline-offset:3px}
+    .policy-links a{display:inline-flex;align-items:center;min-height:44px}
+    .policy-links a:focus-visible,.about a:focus-visible{outline:3px solid #137680;outline-offset:3px}
+    .app-footer{margin:18px 20px 0;padding:12px 0;border-top:1px solid #ead9c8;color:#4a6271}
+    #plusAccountPanel .policy-links{justify-content:flex-start}
+    .guide .card,.about .card{max-width:740px;margin-inline:auto;padding:clamp(18px,4vw,34px);width:calc(100% - 32px)}
+    .guide .card h2,.about .card h2{font-size:22px}
+    .guide .card h3,.about .card h3{font-size:17px;margin-top:20px}
+    .guide .card :is(li,p),.about .card p{font-size:15px;line-height:1.6}
 </style>
   <link rel="stylesheet" href="assets/local/events.css">
 </head>
@@ -255,10 +264,10 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
     <input id="deleteConfirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <button id="deleteAccount" type="button">Delete my account and family data</button>
   </details>
-  <p class="helper">Guest: enjoy the free wheel. A free account saves household plan progress and streaks. Plus adds verified paid features, including custom activities.</p>
+  <p class="helper">Spin for free. Sign in to save plans, track streaks and sync event favorites. Plus adds custom activities and planning suggestions.</p>
+  <div class="policy-links"><a href="https://spinfamilyapp.com/privacy">Privacy Policy</a><a href="https://spinfamilyapp.com/terms">Terms of Service</a></div>
 </section>
 
-  <div class="prototype-note"><strong>Public prototype:</strong> the wheel selects a category; available curated activities are arranged into a two-hour schedule using estimated durations. Guest spins use curated activities. Free account completion history and paid Plus private next-day suggestions are separate preview features; machine learning and weather data are not used.</div>
 
   <main id="spinPage" class="page active">
     <section class="welcome-hero"><p class="hero-kicker">WELCOME TO SPINFAMILY</p><h2>Make Tonight <em>Together</em> Matter</h2><p>One spin. A little less deciding. A lot more being together.</p><button type="button" class="local-launch" aria-haspopup="dialog">Find local events <span aria-hidden="true">›</span></button></section>
@@ -289,11 +298,11 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
     <div id="acceptedStatus" class="status" role="status"></div>
     <section class="card" id="tomorrowPanel" hidden aria-label="Household planning suggestions">
       <h3>Plan family time</h3>
-      <p class="helper">Private preview · suggestions use family-confirmed completed plans. At-home curated and eligible custom ideas use estimated durations, within your chosen window. Your routines and must-include choices stay protected. Variety never affects earned streak days.</p>
+      <p class="helper">Suggestions use plans your family marked complete. SpinFamily fits at-home activities into your time window using estimated durations and keeps your routines and must-have choices in place.</p>
       <label>Day <select id="scheduleSelection"><option value="today">Today</option><option value="tomorrow" selected>Tomorrow</option><option value="future">Choose date</option></select></label>
       <label id="scheduleDateLabel" hidden>Date <input id="scheduleDate" type="date"></label>
       <label>Time <select id="scheduleDaypart"><option value="default">Now + 2 hours (today)</option><option value="morning">Morning · 09:00–12:00</option><option value="afternoon">Afternoon · 12:00–17:00</option><option value="evening">Evening · 17:00–22:00</option><option value="custom" selected>Custom window</option></select></label>
-      <p class="helper">Today starts no earlier than the current household time. Choose a future date within one year. Overnight and daylight-saving transition windows are unavailable. This preview does not check venues or weather.</p>
+      <p class="helper">Today starts no earlier than the current household time. Choose a future date within one year. Overnight and daylight-saving transition windows are unavailable. Check venue hours and weather before heading out.</p>
       <label>Start <input id="tomorrowStart" type="time" value="18:00"></label>
       <label>End <input id="tomorrowEnd" type="time" value="20:00"></label>
       <label>Energy <select id="tomorrowEnergy"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
@@ -306,7 +315,7 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
       <button type="button" id="tomorrowGenerate">Plan tomorrow</button>
       <div id="tomorrowStatus" role="status" aria-live="polite"></div>
       <div id="tomorrowResults"></div>
-      <p class="helper">Suggestions are for review. This preview does not save a tomorrow suggestion as a selected or completed plan.</p>
+      <p class="helper">Reviewing suggestions won’t save a plan or mark it complete.</p>
     </section>
     <section class="card" id="progressPanel" hidden aria-label="Saved household activity history">
       <h3>Our family progress</h3>
@@ -360,14 +369,38 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
 
   <main id="guidePage" class="page guide">
     <section class="page-hero guide-hero"><div class="page-heading"><p class="hero-kicker">THE SPINFAMILY WAY</p><h2>Ideas for Every Family</h2><p>Simple tips, fresh ideas and support for making tonight special.</p></div></section>
-    <section class="card"><h2>Quick Start</h2><ol><li>Choose the family member helping with the decision.</li><li>Spin the wheel.</li><li>Review the timed activities in your suggested two-hour plan.</li><li>Spin again if the plan does not fit tonight.</li><li>Add a custom activity from the Activities tab if needed.</li></ol><h3>What the prototype does</h3><p>SpinFamily uses the wheel's landed category and curated activity estimates to create a two-hour plan starting at the current device time. Chores lead into other activities, with bedtime last when included. The app does not check your real calendar or learn private household preferences.</p><h3>What comes next</h3><p>Future work may add validated fixed-event constraints, family-controlled routines, history, and private household preferences without changing the familiar wheel.</p></section>
+    <section class="card">
+      <h2>Quick Start</h2>
+      <ol>
+        <li>Choose who’s helping pick tonight’s activities.</li>
+        <li>Tap <strong>Spin Tonight</strong> to choose a starting category.</li>
+        <li>Review the two-hour plan. Choose <strong>Use this plan</strong> or spin again.</li>
+      </ol>
+      <h3>How the wheel plans your evening</h3>
+      <p>Your plan starts at the time shown on your device. Activity times are estimates. Chores come first and bedtime comes last when included. The wheel doesn’t check your calendar or the weather.</p>
+      <h3>Find something nearby</h3>
+      <p>Choose <strong>Find local events</strong> on Home to explore library programs and other outings. Sign in to keep favorites across devices. Check the organizer’s page for availability and registration before you go.</p>
+      <h3>Keep your streak going</h3>
+      <p>A selection never counts as a completion. Choose <strong>Mark plan complete</strong> when you finish. Your Free account completion history and streaks stay available without a Plus subscription.</p>
+    </section>
   </main>
 
   <main id="aboutPage" class="page about">
-    <section class="card"><h2>About SpinFamily</h2><p>SpinFamily is designed to reduce family evening decision fatigue through a quick, participatory planning experience.</p><h3>Current prototype capabilities</h3><ul><li>Four curated activity categories</li><li>Category-led two-hour evening schedules with explicit estimated activity times</li><li>Session-only custom activities</li><li>Basic client-side family-friendly text screening for custom activity names</li></ul><h3>Free accounts · Saved family progress</h3><p>Anonymous spins and two-hour suggestions are free. Signed-in Free and Plus households can save selected plans, mark them complete explicitly, revisit their history, and remove records. A selection never counts as a completion; progress is derived only from family-confirmed completions.</p><h3>Not implemented in this version</h3><ul><li>Machine-learning recommendations</li><li>Personalized member scoring</li><li>Full family-managed member profiles</li><li>Weather-aware suggestions</li><li>Validated activity-by-activity progress and variety analytics</li></ul><p style="margin-top:14px">Prototype status: public beta/proof of execution. Public deployment does not represent production security, privacy, or ML approval.</p></section>
+    <section class="card">
+      <h2>About SpinFamily</h2>
+      <p>SpinFamily helps parents and guardians turn “What should we do tonight?” into a two-hour plan. Spin the wheel, browse activities or find a local event together.</p>
+      <h3>Free for families</h3>
+      <p>Anonymous spins and two-hour suggestions are free. Signed-in Free and Plus households can save selected plans, manage family profiles and sync event favorites across devices.</p>
+      <h3>SpinFamily Plus</h3>
+      <p>Add your own activities and get suggestions for a time you choose. Plus costs $7 a month or $75 a year and renews automatically until canceled. Use <strong>Account → Manage subscription</strong> to cancel before renewal.</p>
+      <h3>Questions or feedback?</h3>
+      <p>Contact <a href="mailto:support@spinfamilyapp.com">support@spinfamilyapp.com</a> for help with your account or subscription.</p>
+    </section>
   </main>
-
-
+  <footer class="app-footer policy-links">
+    <span>SpinFamily by Rootlayer Software LLC</span>
+    <a href="https://spinfamilyapp.com/privacy">Privacy Policy</a><a href="https://spinfamilyapp.com/terms">Terms of Service</a>
+  </footer>
 </div>
 
 <section class="results" id="results" aria-modal="true" role="dialog" aria-labelledby="resultTitle">

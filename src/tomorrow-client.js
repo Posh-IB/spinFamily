@@ -48,7 +48,7 @@ button.addEventListener('click',async()=>{
     line.textContent=clock(a.start)+'–'+clock(a.end)+' · '+a.name;card.append(line);
    }results.append(card);
   }
- }catch(e){if(epoch===revision)status.textContent=e.message==='save_plan_timezone_first'?'Save your first household plan to set its timezone.':'Private suggestions are unavailable for these choices in this preview. Check the date, same-day time window and any fixed commitment. Your free wheel and completion history remain available.';}
+ }catch(e){if(epoch===revision)status.textContent=e.message==='save_plan_timezone_first'?'Save your first household plan to set its timezone.':'We couldn’t find a plan for these choices. Check the date, same-day time window and any fixed commitment. Your free wheel and completion history remain available.';}
  finally{button.disabled=false;}
 });
 
