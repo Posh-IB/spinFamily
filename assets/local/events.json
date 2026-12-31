@@ -1,0 +1,770 @@
+{
+  "reviewedAt": "2026-12-31T02:20:11.698Z",
+  "providers": {
+    "chpl": {
+      "name": "Cincinnati & Hamilton County Public Library",
+      "county": "Hamilton",
+      "kind": "Library",
+      "url": "https://cincinnatilibrary.bibliocommons.com/v2/events",
+      "topics": [
+        0,
+        6,
+        7,
+        8,
+        12
+      ]
+    },
+    "ccpl": {
+      "name": "Campbell County Public Library",
+      "county": "Campbell",
+      "kind": "Library",
+      "url": "https://www.cc-pl.org/events",
+      "topics": [
+        4,
+        6,
+        7,
+        8
+      ]
+    },
+    "kcpl": {
+      "name": "Kenton County Public Library",
+      "county": "Kenton",
+      "kind": "Library",
+      "url": "https://kentonlibrary.bibliocommons.com/v2/events",
+      "topics": [
+        0,
+        6,
+        7,
+        8
+      ]
+    },
+    "boone": {
+      "name": "Boone County Public Library",
+      "county": "Boone",
+      "kind": "Library",
+      "url": "https://boone.libnet.info/events",
+      "topics": [
+        8,
+        12
+      ]
+    },
+    "lane": {
+      "name": "Lane Libraries",
+      "county": "Butler",
+      "kind": "Library",
+      "url": "https://www.lanepl.org/events/upcoming",
+      "topics": [
+        6,
+        7,
+        8
+      ]
+    },
+    "mason": {
+      "name": "Mason Public Library",
+      "county": "Warren",
+      "kind": "Library",
+      "url": "https://www.masonpl.org/",
+      "topics": [
+        0,
+        8
+      ]
+    },
+    "clib": {
+      "name": "Clermont County Public Library",
+      "county": "Clermont",
+      "kind": "Library",
+      "url": "https://clermont.events.mylibrary.digital/",
+      "topics": [
+        8,
+        12
+      ]
+    },
+    "lpl": {
+      "name": "Lawrenceburg Public Library District",
+      "county": "Dearborn",
+      "kind": "Library",
+      "url": "https://lawrenceburg.librarycalendar.com/",
+      "topics": [
+        0,
+        6,
+        7,
+        8
+      ]
+    },
+    "clparks": {
+      "name": "Clermont County Park District",
+      "county": "Clermont",
+      "kind": "Parks",
+      "url": "https://www.clermontparks.org/events/",
+      "topics": [
+        4,
+        7,
+        10
+      ]
+    },
+    "wparks": {
+      "name": "Warren County Park District",
+      "county": "Warren",
+      "kind": "Parks",
+      "url": "https://www.warrencountyparks.com/home/",
+      "topics": [
+        4,
+        10
+      ]
+    },
+    "great": {
+      "name": "Great Parks",
+      "county": "Hamilton",
+      "kind": "Parks",
+      "url": "https://www.greatparks.org/calendar",
+      "topics": [
+        4,
+        9,
+        10
+      ]
+    },
+    "metro": {
+      "name": "MetroParks of Butler County",
+      "county": "Butler",
+      "kind": "Parks",
+      "url": "https://www.yourmetroparks.net/",
+      "topics": [
+        4,
+        9,
+        10
+      ]
+    },
+    "kp": {
+      "name": "Kenton County Parks & Recreation",
+      "county": "Kenton",
+      "kind": "Parks",
+      "url": "https://www.kentoncounty.org/215/Parks-Recreation",
+      "topics": [
+        9,
+        10
+      ]
+    },
+    "dp": {
+      "name": "Dearborn County Parks",
+      "county": "Dearborn",
+      "kind": "Parks",
+      "url": "https://www.dearborncountyparks.com/",
+      "topics": [
+        9,
+        10
+      ]
+    },
+    "tct": {
+      "name": "The Children’s Theatre of Cincinnati",
+      "county": "Hamilton",
+      "kind": "Theatre",
+      "url": "https://thechildrenstheatre.com/tct-academy/",
+      "topics": [
+        1,
+        2,
+        3
+      ]
+    },
+    "cypt": {
+      "name": "Cincinnati Young People’s Theatre",
+      "county": "Hamilton",
+      "kind": "Theatre",
+      "url": "https://www.cincinnatilandmarkproductions.com/cypt/Default.aspx",
+      "topics": [
+        1,
+        2,
+        17
+      ]
+    },
+    "pass": {
+      "name": "CHPL Discovery Pass",
+      "county": "Hamilton",
+      "kind": "Passes",
+      "url": "https://chpl.org/services/discovery-pass/",
+      "topics": [
+        13,
+        15
+      ]
+    },
+    "robot": {
+      "name": "Lakota Robotics · FIRST LEGO League",
+      "county": "Butler",
+      "kind": "STEM",
+      "url": "https://lakotarobotics.org/",
+      "topics": [
+        0,
+        4,
+        5,
+        17
+      ]
+    },
+    "music": {
+      "name": "MYCincinnati · Youth orchestra",
+      "county": "Hamilton",
+      "kind": "Music",
+      "url": "https://www.mycincinnati.org/",
+      "topics": [
+        2,
+        12
+      ]
+    },
+    "maker": {
+      "name": "CHPL MakerSpace",
+      "county": "Hamilton",
+      "kind": "STEM",
+      "url": "https://chpl.org/services/makerspace/",
+      "topics": [
+        0,
+        5,
+        7
+      ]
+    },
+    "ballet": {
+      "name": "Cincinnati Ballet Academy",
+      "county": "Hamilton",
+      "kind": "Dance",
+      "url": "https://cballet.org/academy-programs-overview/",
+      "topics": [
+        3
+      ]
+    },
+    "cam": {
+      "name": "Cincinnati Art Museum · Families & Teens",
+      "county": "Hamilton",
+      "kind": "Museum",
+      "url": "https://cincinnatiartmuseum.org/events/families-teens/",
+      "topics": [
+        7,
+        13,
+        17
+      ]
+    },
+    "cmc": {
+      "name": "Cincinnati Museum Center",
+      "county": "Hamilton",
+      "kind": "Museum",
+      "url": "https://www.cincymuseum.org/visit/",
+      "topics": [
+        4,
+        13
+      ]
+    },
+    "crc": {
+      "name": "Cincinnati Recreation Commission",
+      "county": "Hamilton",
+      "kind": "Recreation",
+      "url": "https://www.cincinnati-oh.gov/crc/programs/",
+      "topics": [
+        9,
+        12
+      ]
+    }
+  },
+  "events": [
+    {
+      "id": "chpl-2027-01-04-1430-lego-maker-mondays",
+      "provider": "chpl",
+      "title": "LEGO Maker Mondays",
+      "place": "Pleasant Ridge Branch",
+      "start": "2027-01-04T14:30:00-05:00",
+      "end": "2027-01-04T16:30:00-05:00",
+      "audience": "Suggested ages 5–12",
+      "age": [
+        5,
+        12
+      ],
+      "topics": [
+        0
+      ],
+      "info": "No registration required.",
+      "url": "https://cincinnatilibrary.bibliocommons.com/v2/events/6b045ec3e4f7a1002c09e7b3"
+    },
+    {
+      "id": "ccpl-2027-01-04-1600-kids-comic-club",
+      "provider": "ccpl",
+      "title": "Kids Comic Club",
+      "place": "Carrico / Fort Thomas Branch",
+      "start": "2027-01-04T16:00:00-05:00",
+      "end": "2027-01-04T17:00:00-05:00",
+      "audience": "Grades K–5",
+      "age": null,
+      "topics": [
+        8,
+        7
+      ],
+      "info": "Check the monthly theme before going.",
+      "url": "https://cc-pl.org/event/17554617"
+    },
+    {
+      "id": "chpl-2027-01-05-1530-maker-hour",
+      "provider": "chpl",
+      "title": "Maker Hour",
+      "place": "Green Township Branch",
+      "start": "2027-01-05T15:30:00-05:00",
+      "end": "2027-01-05T16:30:00-05:00",
+      "audience": "Kids and teens",
+      "age": null,
+      "topics": [
+        7,
+        12
+      ],
+      "info": "Check the branch listing for the craft.",
+      "url": "https://cincinnatilibrary.bibliocommons.com/v2/events/6a7a28cc86ec588db26fc006"
+    },
+    {
+      "id": "chpl-2027-01-05-1600-tween-teen-hangout-nin",
+      "provider": "chpl",
+      "title": "Tween & Teen Hangout · Nintendo Switch",
+      "place": "Northside Branch",
+      "start": "2027-01-05T16:00:00-05:00",
+      "end": "2027-01-05T17:00:00-05:00",
+      "audience": "Ages 7–18",
+      "age": [
+        7,
+        18
+      ],
+      "topics": [
+        6,
+        12
+      ],
+      "info": "Basement meeting room.",
+      "url": "https://cincinnatilibrary.bibliocommons.com/v2/events/6b2be5fcc445a77f2638fb85"
+    },
+    {
+      "id": "lpl-2027-01-05-1600-teen-drop-in-gaming",
+      "provider": "lpl",
+      "title": "Teen Drop-In Gaming",
+      "place": "Lawrenceburg Main Branch",
+      "start": "2027-01-05T16:00:00-05:00",
+      "end": "2027-01-05T19:30:00-05:00",
+      "audience": "Teens",
+      "age": null,
+      "topics": [
+        6,
+        12
+      ],
+      "info": "Drop in during the listed hours.",
+      "url": "https://lawrenceburg.librarycalendar.com/event/teen-drop-gaming-27442"
+    },
+    {
+      "id": "chpl-2027-01-05-1700-level-up-esports",
+      "provider": "chpl",
+      "title": "Level Up Esports",
+      "place": "College Hill Branch",
+      "start": "2027-01-05T17:00:00-05:00",
+      "end": "2027-01-05T18:00:00-05:00",
+      "audience": "Ages 12–18",
+      "age": [
+        12,
+        18
+      ],
+      "topics": [
+        6
+      ],
+      "info": "Check game and participation rules.",
+      "url": "https://cincinnatilibrary.bibliocommons.com/v2/events/6a8352af2dac6e00371fb005"
+    },
+    {
+      "id": "lpl-2027-01-05-1800-lego-family-challenge",
+      "provider": "lpl",
+      "title": "LEGO Family Challenge",
+      "place": "North Dearborn Branch · West Harrison",
+      "start": "2027-01-05T18:00:00-05:00",
+      "end": "2027-01-05T19:00:00-05:00",
+      "audience": "All ages",
+      "age": [
+        0,
+        17
+      ],
+      "topics": [
+        0
+      ],
+      "info": "Build a penguin with library bricks in the Dunevant Meeting Room. Registration required.",
+      "url": "https://lawrenceburg.librarycalendar.com/event/lego-family-challenge-26672"
+    },
+    {
+      "id": "chpl-2027-01-06-1015-storycraft",
+      "provider": "chpl",
+      "title": "Storycraft",
+      "place": "Anderson Branch",
+      "start": "2027-01-06T10:15:00-05:00",
+      "end": "2027-01-06T11:00:00-05:00",
+      "audience": "Suggested ages 2–5",
+      "age": [
+        2,
+        5
+      ],
+      "topics": [
+        8,
+        7
+      ],
+      "info": "Register each child separately.",
+      "url": "https://cincinnatilibrary.bibliocommons.com/v2/events/6a87171658433600542aac16"
+    },
+    {
+      "id": "chpl-2027-01-06-1015-movers-and-shakers-sto",
+      "provider": "chpl",
+      "title": "Movers and Shakers Storytime",
+      "place": "Westwood Branch",
+      "start": "2027-01-06T10:15:00-05:00",
+      "end": "2027-01-06T11:15:00-05:00",
+      "audience": "Suggested ages 0–4 · all welcome",
+      "age": [
+        0,
+        4
+      ],
+      "topics": [
+        8,
+        3
+      ],
+      "info": "An adult joins the movement activities.",
+      "url": "https://cincinnatilibrary.bibliocommons.com/v2/events/6b1881d3821b6e002c10ff57"
+    },
+    {
+      "id": "clparks-2027-01-07-1800-maple-syrup-workshop",
+      "provider": "clparks",
+      "title": "Maple syrup workshop",
+      "place": "Online · Clermont Parks",
+      "start": "2027-01-07T18:00:00-05:00",
+      "end": "2027-01-07T19:00:00-05:00",
+      "audience": "Check age guidance",
+      "age": null,
+      "topics": [
+        10,
+        11
+      ],
+      "info": "Register for the online meeting link.",
+      "url": "https://www.clermontparks.org/events/event/maple-tapping-101/2027-01-07/",
+      "fee": "Free"
+    },
+    {
+      "id": "metro-2027-01-09-1000-winter-hike-series",
+      "provider": "metro",
+      "title": "Winter Hike Series",
+      "place": "Rentschler Forest MetroPark",
+      "start": "2027-01-09T10:00:00-05:00",
+      "end": "2027-01-09T12:00:00-05:00",
+      "audience": "Check age guidance",
+      "age": null,
+      "topics": [
+        10,
+        9
+      ],
+      "info": "Around three miles. Confirm trail and weather conditions.",
+      "url": "https://www.yourmetroparks.net/",
+      "calendar": true
+    },
+    {
+      "id": "wparks-2027-01-10-1400-tree-trivia-walk",
+      "provider": "wparks",
+      "title": "Tree Trivia Walk",
+      "place": "Pine Hill Lakes Park · Mason",
+      "start": "2027-01-10T14:00:00-05:00",
+      "end": "2027-01-10T15:00:00-05:00",
+      "audience": "Check age guidance",
+      "age": null,
+      "topics": [
+        10,
+        4
+      ],
+      "info": "Mason Community Center handles registration. Dress for the weather.",
+      "url": "https://www.warrencountyparks.com/home/",
+      "fee": "Free",
+      "calendar": true
+    },
+    {
+      "id": "lane-2027-01-10-1400-chess-in-the-library",
+      "provider": "lane",
+      "title": "Chess in the Library",
+      "place": "Fairfield Lane Library",
+      "start": "2027-01-10T14:00:00-05:00",
+      "end": "2027-01-10T16:00:00-05:00",
+      "audience": "All ages",
+      "age": [
+        0,
+        17
+      ],
+      "topics": [
+        6
+      ],
+      "info": "Drop in at the Fairfield Meeting Room. Look up Jan 10 on the calendar.",
+      "url": "https://www.lanepl.org/events/upcoming",
+      "calendar": true
+    },
+    {
+      "id": "ccpl-2027-01-11-1130-tot-time",
+      "provider": "ccpl",
+      "title": "Tot Time",
+      "place": "Cold Spring Branch",
+      "start": "2027-01-11T11:30:00-05:00",
+      "end": "2027-01-11T12:00:00-05:00",
+      "audience": "Ages 1–3",
+      "age": [
+        1,
+        3
+      ],
+      "topics": [
+        8,
+        3
+      ],
+      "info": "Check participation requirements for adults.",
+      "url": "https://cc-pl.org/event/17431656"
+    },
+    {
+      "id": "chpl-2027-01-14-1600-lego-club",
+      "provider": "chpl",
+      "title": "LEGO Club",
+      "place": "Westwood Branch",
+      "start": "2027-01-14T16:00:00-05:00",
+      "end": "2027-01-14T17:00:00-05:00",
+      "audience": "Children",
+      "age": null,
+      "topics": [
+        0
+      ],
+      "info": "Meet in the children’s room.",
+      "url": "https://cincinnatilibrary.bibliocommons.com/v2/events/6b1af304d1d542002cccdcc1"
+    },
+    {
+      "id": "lpl-2027-01-14-1630-lego-builder-s-club",
+      "provider": "lpl",
+      "title": "LEGO Builder’s Club",
+      "place": "Lawrenceburg Main Branch",
+      "start": "2027-01-14T16:30:00-05:00",
+      "end": "2027-01-14T17:30:00-05:00",
+      "audience": "All ages",
+      "age": [
+        0,
+        17
+      ],
+      "topics": [
+        0
+      ],
+      "info": "Register by Jan 7 at 4 PM ET.",
+      "url": "https://lawrenceburg.librarycalendar.com/event/lego-builders-club-27371",
+      "cutoff": "2027-01-07T16:00:00-05:00"
+    },
+    {
+      "id": "ccpl-2027-01-15-1630-dungeons-dragons-for-t",
+      "provider": "ccpl",
+      "title": "Dungeons & Dragons for Teens",
+      "place": "Carrico / Fort Thomas Branch",
+      "start": "2027-01-15T16:30:00-05:00",
+      "end": "2027-01-15T19:00:00-05:00",
+      "audience": "Ages 11–19",
+      "age": [
+        11,
+        19
+      ],
+      "topics": [
+        6,
+        12
+      ],
+      "info": "Register through the branch.",
+      "url": "https://cc-pl.org/event/17564480"
+    },
+    {
+      "id": "clparks-2027-01-15-1800-nature-lanterns",
+      "provider": "clparks",
+      "title": "Nature Lanterns",
+      "place": "Clingman Park · Batavia",
+      "start": "2027-01-15T18:00:00-05:00",
+      "end": "2027-01-15T19:30:00-05:00",
+      "audience": "Best for ages 12+",
+      "age": [
+        12,
+        99
+      ],
+      "topics": [
+        7,
+        10
+      ],
+      "info": "Indoor craft. Sign up in advance.",
+      "url": "https://www.clermontparks.org/events/event/art-in-the-park-nature-lanterns/2027-01-15/",
+      "fee": "Free"
+    },
+    {
+      "id": "ccpl-2027-01-16-1100-minecraft-club",
+      "provider": "ccpl",
+      "title": "Minecraft Club",
+      "place": "Cold Spring Branch",
+      "start": "2027-01-16T11:00:00-05:00",
+      "end": "2027-01-16T12:00:00-05:00",
+      "audience": "Ages 8–14",
+      "age": [
+        8,
+        14
+      ],
+      "topics": [
+        6,
+        0
+      ],
+      "info": "Reserve a library computer in advance.",
+      "url": "https://cc-pl.org/event/17436714"
+    },
+    {
+      "id": "chpl-2027-01-16-1100-lego-club",
+      "provider": "chpl",
+      "title": "LEGO Club",
+      "place": "North Central Branch",
+      "start": "2027-01-16T11:00:00-05:00",
+      "end": "2027-01-16T12:00:00-05:00",
+      "audience": "Suggested ages 5+",
+      "age": [
+        5,
+        99
+      ],
+      "topics": [
+        0
+      ],
+      "info": "No registration required. Bricks provided.",
+      "url": "https://cincinnatilibrary.bibliocommons.com/v2/events/6a903bf737716d0d1ad6e9c8"
+    },
+    {
+      "id": "tct-2027-01-18-1300-martin-s-dream",
+      "provider": "tct",
+      "title": "Martin’s Dream",
+      "place": "Showtime Stage · Red Bank Road",
+      "start": "2027-01-18T13:00:00-05:00",
+      "end": "2027-01-18T13:50:00-05:00",
+      "audience": "Ages 8+ · grades 3–12",
+      "age": [
+        8,
+        99
+      ],
+      "topics": [
+        1,
+        14,
+        13
+      ],
+      "info": "Sensory-friendly show reserved for people with developmental disabilities, their classmates and families. Confirm eligibility before reserving.",
+      "url": "https://thechildrenstheatre.com/shows/martins-dream-26-27/",
+      "fee": "$12 per seat"
+    },
+    {
+      "id": "ccpl-2027-01-19-1000-movers-and-shakers",
+      "provider": "ccpl",
+      "title": "Movers and Shakers",
+      "place": "Newport Branch",
+      "start": "2027-01-19T10:00:00-05:00",
+      "end": "2027-01-19T11:00:00-05:00",
+      "audience": "Ages 0–5",
+      "age": [
+        0,
+        5
+      ],
+      "topics": [
+        3,
+        8
+      ],
+      "info": "Storytime with movement.",
+      "url": "https://cc-pl.org/event/17543100"
+    },
+    {
+      "id": "ccpl-2027-01-19-1600-stem-toy-try-it",
+      "provider": "ccpl",
+      "title": "STEM Toy Try-It",
+      "place": "Newport Branch",
+      "start": "2027-01-19T16:00:00-05:00",
+      "end": "2027-01-19T17:30:00-05:00",
+      "audience": "Check age guidance",
+      "age": null,
+      "topics": [
+        4
+      ],
+      "info": "Kinsella Community Room.",
+      "url": "https://cc-pl.org/event/17553412"
+    },
+    {
+      "id": "wparks-2027-01-20-1030-toddler-trek-hibernati",
+      "provider": "wparks",
+      "title": "Toddler Trek · Hibernating Bugs",
+      "place": "Landen-Deerfield Park · Maineville",
+      "start": "2027-01-20T10:30:00-05:00",
+      "end": "2027-01-20T11:30:00-05:00",
+      "audience": "Ages 2–6 with an adult",
+      "age": [
+        2,
+        6
+      ],
+      "topics": [
+        10,
+        4
+      ],
+      "info": "Outdoor program. Attend with a responsible adult.",
+      "url": "https://www.warrencountyparks.com/home/",
+      "calendar": true
+    },
+    {
+      "id": "clparks-2027-01-22-1800-night-hike-the-wolf-mo",
+      "provider": "clparks",
+      "title": "Night Hike · The Wolf Moon",
+      "place": "Kelley Nature Preserve · Loveland",
+      "start": "2027-01-22T18:00:00-05:00",
+      "end": "2027-01-22T19:00:00-05:00",
+      "audience": "Family program",
+      "age": null,
+      "topics": [
+        10
+      ],
+      "info": "Bring flashlights, leave pets at home. No advance registration.",
+      "url": "https://www.clermontparks.org/events/event/night-hike-the-wolf-moon/2027-01-22/",
+      "fee": "Free"
+    },
+    {
+      "id": "chpl-2027-01-23-1030-lego-club",
+      "provider": "chpl",
+      "title": "LEGO Club",
+      "place": "Loveland Branch",
+      "start": "2027-01-23T10:30:00-05:00",
+      "end": "2027-01-23T11:30:00-05:00",
+      "audience": "Ages 6–12",
+      "age": [
+        6,
+        12
+      ],
+      "topics": [
+        0
+      ],
+      "info": "No registration required. Bricks provided.",
+      "url": "https://cincinnatilibrary.bibliocommons.com/v2/events/6b1af26fc3c08a00336b0955"
+    },
+    {
+      "id": "chpl-2027-01-23-1100-lego-duplo-club",
+      "provider": "chpl",
+      "title": "LEGO & DUPLO Club",
+      "place": "Forest Park Branch",
+      "start": "2027-01-23T11:00:00-05:00",
+      "end": "2027-01-23T12:00:00-05:00",
+      "audience": "Suggested ages 1–12",
+      "age": [
+        1,
+        12
+      ],
+      "topics": [
+        0
+      ],
+      "info": "Check the branch listing before traveling.",
+      "url": "https://cincinnatilibrary.bibliocommons.com/v2/events/6b0ef372c3c08a003368b779"
+    },
+    {
+      "id": "kcpl-2027-01-27-1900-brick-build-night",
+      "provider": "kcpl",
+      "title": "Brick Build Night",
+      "place": "Erlanger Branch",
+      "start": "2027-01-27T19:00:00-05:00",
+      "end": "2027-01-27T20:00:00-05:00",
+      "audience": "Kindergarten through grade 5 · ages 5–12",
+      "age": [
+        5,
+        12
+      ],
+      "topics": [
+        0,
+        7
+      ],
+      "info": "Children’s Activity Room. Beginner friendly.",
+      "url": "https://kentonlibrary.bibliocommons.com/v2/events/6b00a2e904009d003389f4be"
+    }
+  ]
+}

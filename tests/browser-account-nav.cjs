@@ -44,4 +44,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await page.close();
   }
  }finally{await browser.close();}
+ // Keep account entry, keyboard dispatch and event picks under one browser gate.
+ for(const file of ['browser-sf-rq02-01.cjs','browser-local-events.cjs']){
+   require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,file)],{stdio:'inherit'});
+ }
 })().catch(e=>{console.error(e);process.exitCode=1;});

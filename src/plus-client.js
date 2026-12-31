@@ -26,8 +26,17 @@ const sessionReady=()=>Boolean(activeUser)&&!logoutBusy&&!sessionUncertain;
 let activeUser = null, isPlus = false, checkoutReady=false, portalReady=false, generation=0;
 
 function message(value) { status.textContent = value; }
+// SF-RQ-02-01: Enter (and phone "Go" / password-manager autosubmit) must follow the mode the panel
+// was opened in. The implicit-submission default button is the form's only type=submit button,
+// so the submit role moves to "Create free account" in signup mode.
+function authMode(mode){
+  const signup=mode==='signup'&&signupAllowed;
+  signUp.type=signup?'submit':'button';signIn.type=signup?'button':'submit';
+  password.setAttribute('autocomplete',signup?'new-password':'current-password');
+}
 function accountPanel(open,mode='signin'){
   panel.hidden=!open;
+  if(open)authMode(mode);
   openSignIn.setAttribute('aria-expanded',String(open));
   openCreate.setAttribute('aria-expanded',String(open));
   if(open){
@@ -66,6 +75,7 @@ function resetActivities() {
   // Clearing a household's activities on logout prevents account crossover.
   window.spinFamilyHydrateCustomActivities?.([]);
 }
+window.spinFamilyFavoriteOwner=()=>sessionReady()?activeUser.id:null;
 function updateControls() {
   window.dispatchEvent(new CustomEvent('spinfamily:entitlement',{detail:{plus:isPlus&&sessionReady()}}));
   const authenticated = Boolean(activeUser)||sessionUncertain;
@@ -156,9 +166,16 @@ async function authorize(action) {
     message((action==='signup'?'Account creation failed: ':'Sign-in failed: ')+(msg||'Check your details or try again.'));
   }finally{authBusy=false;updateControls();}
 }
-signIn.addEventListener('click',()=>authorize('login'));
-signUp.addEventListener('click',()=>authorize('signup'));
-authForm.addEventListener('submit',event=>{event.preventDefault();authorize('login');});
+// A click (including keyboard activation) owns its action. Do not also submit the form.
+signIn.addEventListener('click',event=>{event.preventDefault();authorize('login');});
+signUp.addEventListener('click',event=>{event.preventDefault();if(signupAllowed)authorize('signup');});
+authForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  // requestSubmit() without a button has a null submitter. Use the active default.
+  const create=signupAllowed&&(event.submitter===signUp||
+    (event.submitter==null&&signUp.type==='submit'));
+  authorize(create?'signup':'login');
+});
 signOut.addEventListener('click',async()=>{
   if(logoutBusy||authBusy)return;
   const epoch=++generation;
@@ -305,7 +322,7 @@ window.spinFamilyPlus={
 (async()=>{
   try{
     const settings=await getSettings();
-    signupAllowed=!Boolean(settings.disableSignup);
+    signupAllowed=!Boolean(settings.disableSignup);if(!signupAllowed)authMode('signin');
     updateControls();
     if(!signupAllowed)message('Free registration is currently closed by the identity provider. Existing accounts can still sign in.');
     for(const [provider,enabled] of Object.entries(settings.providers||{})){
