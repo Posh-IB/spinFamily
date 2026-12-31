@@ -7,7 +7,7 @@
     "icons/favicon.ico": "e1b0adad2f9f630848cc8a6c621d863180efcb04f4ca608311ba4b5a2d5cb335",
     "icons/apple-touch-icon.png": "176f2cc785ed1170e1d675d9e0242a3fca5372477d8fc43718289728fd349134",
     "icons/favicon.svg": "1eb12f7463e0ff098db66e3c873be96c3a6b6b642c39a87c577d93f785312719",
-    "_redirects": "9b636c1980c41634516c1b84e01b7870bcdfd64183ef6fe335c011302ae26b50",
+    "_redirects": "87b1a9d758dcc7da1563a5aaaf1672e2e95e2767dd36a9f86b5deb4762c49a66",
     "icons/favicon-32.png": "e55de2921fb08ac926548483126ba2ff0a611cc77a645b932d471cfb6251724e",
     "icons/site.webmanifest": "caa346bdd23927e899f1fc3f0c1a286b49e5e51cbc6f15b5cd3f60d48610194d",
     "img/activities/cook-together.webp": "73e399168bb2652004b66c70bf3433a7454c8d2be256918212c1ad7ce9207bfc",
@@ -41,9 +41,12 @@
     "img/screens/guide.webp": "c97c00f6be4e65ab1e1f09ffa337377592c1e951bd89f8e5e422998c41beb6a1",
     "img/screens/spinning.webp": "bf0b50093abb90ba91d71687b477be2639415ebad305b0cf961e422fdb07739c",
     "robots.txt": "0a824ee2db59bf3712c7af9f809845dbed590ec46c5f273637363f854395f2c9",
-    "index.html": "b7c934e53c46710cd87bf0990428c2a2571d46c7e1e77dd3c670674133846f4a",
-    "sitemap.xml": "5ad3812351d096486b1faf3e8dc02a8be21bfc84de7260e94837c42edfb797ab",
+    "index.html": "401df420c4f7746248c92708606e172fd4c8f70235a397b4e85810cc86ed536f",
+    "sitemap.xml": "5d4e4c867a4f515979f0459c7ae8b3d1df1e23b303e4587d57b537685ba1a7b0",
     "thanks.html": "b4265898b170484716538c384c50dd29e4cec54065aa808b7fbb3385f52f0207",
-    "recreation/index.html": "34c7aa1d005e40547872cff85a37b998bfc67a658d4ec73da1a60d46292bfadc"
+    "recreation/index.html": "2827b18c1217e5aca9403f890586a0486999f155a02ce1722e113ba125f34ab7",
+    "legal.css": "c7788c9a7aa28e78097485d01d6ab72e64cc2e53cde3db708c5d20c5ed7909df",
+    "privacy.html": "a7ca57267ad45cc04547c171b392f741c4498201c13eb39dfe868d03023d6cec",
+    "terms.html": "ff62fda648c7c8774100adca00eeb1f89ec750b24ca682c8b5067ea4e5526157"
   }
 }
