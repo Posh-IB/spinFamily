@@ -98,7 +98,7 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
 .welcome-hero .hero-kicker,.hero-kicker{font-weight:900;color:#dc5163;letter-spacing:.17em;font-size:11px;margin:0 0 11px}
 .welcome-hero h2{font-weight:900;letter-spacing:-.045em;font-size:clamp(38px,5vw,65px);line-height:1.07;max-width:340px;margin:0 0 14px;color:#103d53}
 .welcome-hero em{color:#fd5c60;font-style:normal}
-.welcome-hero p:last-child{max-width:315px;font-size:16px;line-height:1.65;color:#375368}
+.welcome-hero p:not(.hero-kicker){max-width:315px;font-size:16px;line-height:1.65;color:#375368}
 #spinPage>.card{grid-column:1;grid-row:2;margin:0 18px 22px 32px;align-self:start;padding:17px;background:#ffffffce;backdrop-filter:blur(9px);border-color:#fff2e8}
 #spinPage .wheel-section{grid-column:2;grid-row:1/span 3;text-align:center;padding:20px 20px 24px;align-self:center}
 #spinTitle{font-size:18px!important;color:#204e61;margin:7px 0 5px!important}
@@ -150,7 +150,7 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
 .accept{background:linear-gradient(115deg,#1ac2b9,#087f91)}
 .again{background:linear-gradient(115deg,#f96269,#ed5369);color:#fff}
 .close{color:#0e667a}
-@media(max-width:760px){.header{padding:13px 18px}.logo{font-size:29px}.header p{font-size:10px;max-width:160px}.nav{justify-content:center;gap:0;padding:2px 6px 6px}.nav button{min-width:0;flex:1;font-size:10px;min-height:51px}.nav button span{font-size:18px}#spinPage.active{display:block;min-height:unset}.welcome-hero{padding:23px 23px 0;text-align:center}.welcome-hero h2{font-size:35px;max-width:none}.welcome-hero p:last-child{margin:auto;font-size:13px}#spinPage>.card{margin:14px 17px 6px;padding:12px 15px}#spinPage .wheel-section{padding:10px 12px 25px}.wheel-wrap{width:295px;height:295px}.wheel{width:268px;height:268px;border-width:8px}.wheel .rotating-wheel-label{font-size:23px}.wheel .rotating-wheel-label small{font-size:11px}.wheel-center{width:58px;height:58px;font-size:24px}.page-hero{min-height:240px;padding:25px 20px}.page-heading{max-width:215px}.page-heading h2{font-size:30px}.page>.card{margin:12px}.family-options{grid-template-columns:repeat(2,1fr)}.activity-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.activity-art{height:105px}.activity-name{font-size:12px}.activity-body{padding:10px}.category-filters{gap:5px}.filter-chip{padding:8px 10px;font-size:11px}}
+@media(max-width:760px){.header{padding:13px 18px}.logo{font-size:29px}.header p{font-size:10px;max-width:160px}.nav{justify-content:center;gap:0;padding:2px 6px 6px}.nav button{min-width:0;flex:1;font-size:10px;min-height:51px}.nav button span{font-size:18px}#spinPage.active{display:block;min-height:unset}.welcome-hero{padding:23px 23px 0;text-align:center}.welcome-hero h2{font-size:35px;max-width:none}.welcome-hero p:not(.hero-kicker){margin:auto;font-size:13px}#spinPage>.card{margin:14px 17px 6px;padding:12px 15px}#spinPage .wheel-section{padding:10px 12px 25px}.wheel-wrap{width:295px;height:295px}.wheel{width:268px;height:268px;border-width:8px}.wheel .rotating-wheel-label{font-size:23px}.wheel .rotating-wheel-label small{font-size:11px}.wheel-center{width:58px;height:58px;font-size:24px}.page-hero{min-height:240px;padding:25px 20px}.page-heading{max-width:215px}.page-heading h2{font-size:30px}.page>.card{margin:12px}.family-options{grid-template-columns:repeat(2,1fr)}.activity-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.activity-art{height:105px}.activity-name{font-size:12px}.activity-body{padding:10px}.category-filters{gap:5px}.filter-chip{padding:8px 10px;font-size:11px}}
 @media(max-width:360px){.wheel-wrap{width:265px;height:265px}.wheel{width:238px;height:238px}.wheel .rotating-wheel-label{font-size:18px}.wheel .rotating-wheel-label small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.spin,.wheel,.member{transition:none!important}}
 
@@ -217,6 +217,7 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
     .account-bar button:focus-visible,#plusAccountPanel button:focus-visible{outline:3px solid #f58469;outline-offset:2px}
 
 </style>
+  <link rel="stylesheet" href="assets/local/events.css">
 </head>
 <body>
 <div class="app">
@@ -260,7 +261,7 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
   <div class="prototype-note"><strong>Public prototype:</strong> the wheel selects a category; available curated activities are arranged into a two-hour schedule using estimated durations. Guest spins use curated activities. Free account completion history and paid Plus private next-day suggestions are separate preview features; machine learning and weather data are not used.</div>
 
   <main id="spinPage" class="page active">
-    <section class="welcome-hero"><p class="hero-kicker">WELCOME TO SPINFAMILY</p><h2>Make Tonight <em>Together</em> Matter</h2><p>One spin. A little less deciding. A lot more being together.</p></section>
+    <section class="welcome-hero"><p class="hero-kicker">WELCOME TO SPINFAMILY</p><h2>Make Tonight <em>Together</em> Matter</h2><p>One spin. A little less deciding. A lot more being together.</p><button type="button" class="local-launch" aria-haspopup="dialog">Find local events <span aria-hidden="true">›</span></button></section>
     <section class="card" aria-labelledby="familyTitle">
       <div class="card-title" id="familyTitle">Who is helping choose?</div>
       <div class="members" id="members">
@@ -318,7 +319,7 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
   </main>
 
   <main id="activitiesPage" class="page">
-    <section class="page-hero activities-hero"><div class="page-heading"><p class="hero-kicker">ACTIVITY LIBRARY</p><h2>Explore Activities</h2><p>Fun ideas for every kind of night.</p></div></section>
+    <section class="page-hero activities-hero"><div class="page-heading"><p class="hero-kicker">ACTIVITY LIBRARY</p><h2>Explore Activities</h2><p>Fun ideas for every kind of night.</p><button type="button" class="local-launch" aria-haspopup="dialog">Explore local events <span aria-hidden="true">›</span></button></div></section>
     <section class="card">
       <div class="participant-context" aria-label="Current family participant">
         <span class="participant-avatar" id="activityParticipantAvatar" aria-hidden="true">👩</span>
@@ -659,5 +660,29 @@ $('historyList').addEventListener('click',async event=>{
 });$('activityForm').addEventListener('submit',addActivity);document.addEventListener('keydown',e=>{if(e.key==='Escape')$('results').classList.remove('open');});renderActivities();
 </script>
 <script type="module" src="assets/plus-client.js"></script>
+<dialog id="localEvents" aria-labelledby="eventsTitle">
+  <header><div><small>GREATER CINCINNATI · OH / KY / IN</small><h2 id="eventsTitle">Local events</h2></div>
+    <button type="button" id="closeEvents" aria-label="Close local events" autofocus>×</button></header>
+  <div id="eventBody"><p role="status">Loading local events…</p></div>
+</dialog>
+<script>
+{
+ const dialog=document.getElementById('localEvents');
+ const body=document.getElementById('eventBody');
+ document.getElementById('closeEvents').onclick=()=>dialog.close();
+ let ready;
+ for(const launch of document.querySelectorAll('.local-launch'))launch.addEventListener('click',async()=>{
+   dialog.showModal();
+   try{
+     ready??=import('./assets/local/events.mjs').then(module=>module.mount(dialog,body));
+     const refresh=await ready;
+     if(dialog.open)refresh();
+   }catch{
+     ready=null;
+     body.textContent='Local events could not load. Close this window and try again. The wheel still works.';
+   }
+ });
+}
+</script>
 </body>
 </html>
