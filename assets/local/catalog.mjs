@@ -61,7 +61,7 @@ export function calendar(event,provider,now){
 }
 
 // Prefer the reviewed copy for identical sessions. A source cancellation wins.
-// A moved time keeps the stable ID but requires a new save before syncing.
+// Conflicting times suppress the session until reviewed.
 export function combine(catalog,feed,now){
   const age=now-Date.parse(feed?.checkedAt);
   if(!(age>=-60000&&age<24*3600000)||!Array.isArray(feed.events)||!Array.isArray(feed.withdrawn))return catalog;

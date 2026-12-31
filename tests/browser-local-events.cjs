@@ -15,7 +15,11 @@ const mime={'.mjs':'text/javascript','.js':'text/javascript','.html':'text/html'
       page.on('pageerror',e=>errors.push(e.message));
       page.setDefaultTimeout(5000);
       await page.clock.setFixedTime(new Date(catalog.reviewedAt));
-      let fail=false;
+      let fail=false,identity=null;
+      const records={alice:new Set(),bob:new Set()};
+      await page.addInitScript(()=>{
+        window.spinFamilyFavoriteOwner=()=>window.testIdentity||null;
+      });
       await page.route('**/*',async route=>{
         const url=new URL(route.request().url());
         if(url.origin!==origin){
@@ -23,6 +27,17 @@ const mime={'.mjs':'text/javascript','.js':'text/javascript','.html':'text/html'
           return route.abort();
         }
         const file=url.pathname==='/'?'index.html':url.pathname.slice(1);
+        if(file==='api/account/event-favorites'){
+          const request=route.request();
+          const key=request.headers()['x-spinfamily-account'];
+          if(!key||key!==identity)return route.fulfill({status:409,json:{}});
+          const rows=records[key];
+          if(request.method()==='POST'){
+            const {id,save}=request.postDataJSON();
+            if(save)rows.add(id);else rows.delete(id);
+          }
+          return route.fulfill({json:{ids:[...rows]}});
+        }
         if(file==='api/local/events'||file.endsWith('imported.json'))return route.fulfill({status:503,body:'offline'});
         if(file.startsWith('assets/local/')&&file.endsWith('.json'))reads.push(file);
         if(fail&&file.endsWith('events.json'))return route.fulfill({status:503,body:'offline'});
@@ -111,11 +126,33 @@ const mime={'.mjs':'text/javascript','.js':'text/javascript','.html':'text/html'
       await click('#spinPage .local-launch');
       await count(catalog.events.length);
       await click('#closeEvents');
+      const switchTo=async who=>{
+        identity=who;
+        await page.evaluate(name=>{
+          window.testIdentity=name;
+          window.dispatchEvent(new CustomEvent('spinfamily:account',{detail:{reason:'refresh',subject:name}}));
+        },who);
+      };
+      const synced=()=>page.locator('#favoriteState span').filter({hasText:'sync to your account'}).waitFor();
+      await switchTo('alice');
+      await click('#spinPage .local-launch');await synced();
+      await loc('[data-pick]').first().click();await synced();
+      assert.equal(records.alice.size,1);
+      await page.reload();await switchTo('alice');
+      await click('#spinPage .local-launch');await synced();
+      await tab('My picks');await count(1);
+      await switchTo('bob');await synced();
+      await tab('My picks');await count(0);
+      await switchTo('alice');await synced();await tab('My picks');await count(1);
+      await click('[data-pick]');await synced();await count(0);
+      assert.equal(records.alice.size,0);
+      await switchTo(null);await tab('My picks');await count(0);
+      await click('#closeEvents');
       await click('#spinBtn');
       await loc('#results.open').waitFor({timeout:15000});
       assert.ok(await loc('.plan-card').count());
       assert.deepEqual(errors,[]);
-      console.log('Guest events and wheel PASS',width);
+      console.log('Events, synthetic favorite isolation and wheel PASS',width);
       await page.close();
     }
   }finally{await browser.close()}

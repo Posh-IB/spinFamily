@@ -1,3 +1,4 @@
+import {picks} from './picks.mjs';
 import {combine,available,bands,calendar,counties,label,localDay,matches,normalize,times} from './catalog.mjs';
 
 const read=async file=>{
@@ -32,7 +33,7 @@ export async function mount(dialog,body){
     fetched=Date.now();
     let feed;
     try{
-      const res=await fetch('/api/local/events',{credentials:'omit',signal:AbortSignal.timeout(6000)});
+      const res=await fetch('/api/local/events',{credentials:'same-origin',signal:AbortSignal.timeout(6000)});
       if(res.ok)feed=await res.json();
     }catch{}
     if(!feed||!Object.values(feed.status??{}).some(x=>x.links)){
@@ -45,7 +46,10 @@ export async function mount(dialog,body){
   const domains=Object.keys(atlas);
   const providers=Object.values(catalog.providers);
   const ideaCount=Object.values(atlas).flat().length;
-  const shortlist=new Set();
+  const owner=()=>window.spinFamilyFavoriteOwner?.()??null;
+  const account=picks(owner,()=>{if(dialog.open)render()});
+  account.reset();
+  const shortlist=account.ids;
   let mode='Events', limit=8;
   body.innerHTML=`
     <nav aria-label="Local discovery"></nav>
@@ -67,6 +71,8 @@ export async function mount(dialog,body){
     </section>
     <div class="local-summary"><strong role="status"></strong><span></span></div>
     <p id="localNote"></p>
+    <div id="favoriteState"><span role="status"></span> <button type="button" hidden>Retry sync</button></div>
+    <div id="localJoin" hidden></div>
     <div id="localGrid"></div>
     <button type="button" id="moreLocal">Show more</button>
     <p class="local-foot">For parents and guardians. Check registration, price, accessibility and cancellations with the organizer. Saving a pick or adding it to a calendar does not reserve a spot.</p>`;
@@ -118,14 +124,17 @@ export async function mount(dialog,body){
     actions.append(source(e?(e.calendar?'See calendar':'Event details'):'Visit provider',e?.url??p.url));
     if(e){
       const saved=shortlist.has(e.id);
-      const save=button(saved?'Remove':'Save',()=>{
+      const save=button(saved?'Remove':'Save',async()=>{
         if(!available(catalog,Date.now()).some(x=>x.id===e.id)){render();return}
-        if(saved)shortlist.delete(e.id);else shortlist.add(e.id);
-        render();
+        const previous=owner();
+        await account.toggle(e.id);
+        if(!dialog.open||owner()!==previous)return;
+        if(account.problem){$('#favoriteState button').focus();return}
         const next=Array.from(grid.querySelectorAll('[data-pick]')).find(b=>b.dataset.pick===e.id);
         (next??tabs[3].b).focus({preventScroll:true});
       });
       save.dataset.pick=e.id;
+      save.disabled=!!(account.busy||account.problem);
       save.setAttribute('aria-label',(saved?'Remove ':'Save ')+e.title+' · '+e.place);
       save.setAttribute('aria-pressed',String(saved));
       const download=button('Calendar',()=>{
@@ -148,17 +157,44 @@ export async function mount(dialog,body){
   function render(){
     const now=Date.now(), live=available(catalog,now);
     liveKey=key(live,now);
-    for(const id of shortlist)if(!live.some(e=>e.id===id))shortlist.delete(id);
+    const countSaved=live.filter(e=>shortlist.has(e.id)).length;
+    $('#favoriteState span').textContent=account.problem||(account.busy?'Syncing picks…':account.subject?'Upcoming picks sync to your account.':'Guest picks clear on reload or sign-in. Sign in before saving to sync across devices.');
+    $('#favoriteState button').hidden=!account.problem;
     const ideas=mode==='Interests', directory=mode==='Programs', saved=mode==='My picks';
     day.min=localDay(now);
     const f={county:area.value,topic:subject.value,kind:kind.value,query:query.value,day:day.value,
       fee:$('#localFee').value,ages:ages.flatMap((box,i)=>box.checked?[i]:[])};
     for(const {name,b} of tabs){
       b.setAttribute('aria-pressed',String(name===mode));
-      if(name==='My picks')b.textContent=name+' ('+shortlist.size+')';
+      if(name==='My picks')b.textContent=name+' ('+countSaved+')';
     }
     for(const x of filters.querySelectorAll('[data-place]'))x.hidden=ideas;
     for(const x of filters.querySelectorAll('[data-session]'))x.hidden=ideas||directory;
+    const join=$('#localJoin');
+    join.hidden=!saved;
+    join.replaceChildren();
+    if(saved){
+      if(!account.subject){
+        for(const id of ['accountOpenSignIn','accountOpenCreate']){
+          const entry=document.getElementById(id);
+          if(entry&&!entry.hidden&&!entry.disabled)join.append(button(entry.textContent,()=>{
+            dialog.close();
+            const panel=document.getElementById('plusAccountPanel');
+            if(!panel.hidden)document.getElementById('accountClose').click();
+            entry.click();
+          }));
+        }
+      }else{
+        const monthly=document.getElementById('plusMonthly'),annual=document.getElementById('plusAnnual');
+        if(monthly&&!monthly.hidden&&annual&&!annual.hidden){
+          join.append(el('p','Favorites are free. Add custom activities with Plus for $7 monthly or $75 yearly.'),button('View Plus options',()=>{
+            dialog.close();
+            if(document.getElementById('plusAccountPanel').hidden)document.getElementById('accountOpenSignIn').click();
+            monthly.focus();
+          }));
+        }
+      }
+    }
     const count=[f.county,f.topic,f.kind,f.day,f.fee,...f.ages.map(String)].filter(Boolean).length;
     toggle.textContent='Filters'+(count?' ('+count+')':'');
     query.placeholder=ideas?'Search '+ideaCount+' ideas…':directory?'Search programs and providers…':'Search LEGO, storytime, theatre…';
@@ -192,13 +228,13 @@ export async function mount(dialog,body){
     $('.local-summary span').textContent=ideas?ideaCount+' ideas · ages 0–17':'Reviewed '+label(catalog.reviewedAt);
     $('#localNote').textContent=ideas?'Ideas to explore together. Related results match the wider interest group.':
       directory?'Official calendars, classes and passes. Check dates and eligibility directly.':
-      saved?'Picks stay in this tab until reload or an account change. Download a calendar file to keep a reminder.':
-      'Times are Eastern. Confirm space with the organizer. Picks last until you reload or switch accounts.';
+      saved?'Download a calendar file to keep a reminder.':
+      'Times are Eastern. Confirm space with the organizer.';
     if(!directory&&!ideas)$('#localNote').textContent+=sources?' Updated from '+sources+' public calendar'+(sources===1?'':'s')+'.':' Showing reviewed listings.';
     grid.replaceChildren(...cards.slice(0,limit).map(make=>make()));
     if(!cards.length){
       const empty=el('article',null,'local-empty');
-      empty.append(el('h3',saved&&!shortlist.size?'Save an event to see it here':'No matches here yet'),
+      empty.append(el('h3',saved&&!countSaved?'Save an event to see it here':'No matches here yet'),
         el('p','Try a different filter or browse a provider calendar.'));
       if(!directory&&!ideas)empty.append(button('Browse programs',()=>{
         const county=area.value;
@@ -227,13 +263,21 @@ export async function mount(dialog,body){
     grid.children[first]?.querySelector('a,button')?.focus();
   };
   body.addEventListener('input',()=>{limit=8;render()});
-  let owner=null;
-  window.addEventListener('spinfamily:account',({detail})=>{
-    if(detail?.reason!=='refresh'||owner!==detail?.subject){
-      shortlist.clear();select('Events');
-    }
-    owner=detail?.subject??null;
+  $('#favoriteState button').onclick=()=>account.sync();
+  function boundary(){
+    account.reset();
+    select('Events');
+    if(dialog.open)void account.sync();
+  }
+  window.addEventListener('spinfamily:account',boundary);
+  window.addEventListener('spinfamily:entitlement',()=>{
+    if(owner()!==account.subject)boundary();else if(dialog.open)render();
   });
+  window.addEventListener('pagehide',()=>{if(account.subject)boundaryOnHide()});
+  function boundaryOnHide(){
+    account.reset();select('Events');
+  }
+  window.addEventListener('pageshow',e=>{if(e.persisted&&dialog.open)void account.sync()});
   let timer;
   function update(){
     const now=Date.now();
@@ -241,12 +285,14 @@ export async function mount(dialog,body){
     if(dialog.open && key(available(catalog,now),now)!==liveKey)render();
   }
   const refresh=()=>{
+    if(owner()!==account.subject)boundaryOnHide();
     render();
+    void account.sync();
     clearInterval(timer);
     void updateFeed();
     timer=setInterval(update,30000);
   };
   dialog.addEventListener('close',()=>clearInterval(timer));
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){update();if(dialog.open)void account.sync()}});
   return refresh;
 }

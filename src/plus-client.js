@@ -82,6 +82,7 @@ function resetActivities() {
   // Clearing a household's activities on logout prevents account crossover.
   window.spinFamilyHydrateCustomActivities?.([]);
 }
+window.spinFamilyFavoriteOwner=()=>sessionReady()?activeUser.id:null;
 function updateControls() {
   window.dispatchEvent(new CustomEvent('spinfamily:entitlement',{detail:{plus:isPlus&&sessionReady()}}));
   const authenticated = Boolean(activeUser)||sessionUncertain;

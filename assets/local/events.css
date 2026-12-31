@@ -52,3 +52,6 @@ body:has(#localEvents[open]){overflow:hidden}
   #localFilters label:has(input[type=date]){grid-column:1/-1}
   .welcome-hero .local-launch{margin-top:5px;font-size:13px}
 }
+#favoriteState{color:#095961;font-size:13px;margin-top:5px;font-weight:700}
+#localEvents button:disabled{opacity:.6;cursor:wait}
+#localJoin{margin:12px 0}#localJoin button{margin:5px 6px 0 0}
