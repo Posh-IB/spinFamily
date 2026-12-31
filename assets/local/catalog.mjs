@@ -59,3 +59,30 @@ export function calendar(event,provider,now){
     'DESCRIPTION:'+clean('Check registration and changes with the organizer. No reservation made. '+event.info+' '+event.url),
     'URL:'+event.url,'END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n');
 }
+
+// Prefer the reviewed copy for identical sessions. A source cancellation wins.
+// A moved time keeps the stable ID but requires a new save before syncing.
+export function combine(catalog,feed,now){
+  const age=now-Date.parse(feed?.checkedAt);
+  if(!(age>=-60000&&age<24*3600000)||!Array.isArray(feed.events)||!Array.isArray(feed.withdrawn))return catalog;
+  const canonical=url=>url.replace(/\/$/,'');
+  const withdrawn=new Set(feed.withdrawn.map(canonical));
+  const items=catalog.events.filter(e=>!withdrawn.has(canonical(e.url)));
+  const seen=new Map(items.map((e,i)=>[canonical(e.url),i]));
+  for(const e of feed.events){
+    const p=catalog.providers[e.provider];
+    if(!p||!e.imported||!/^auto-[a-z0-9-]+$/.test(e.id)||withdrawn.has(canonical(e.url)))continue;
+    try{if(new URL(e.url).origin!==new URL(p.url).origin)continue}catch{continue}
+    const key=canonical(e.url),i=seen.get(key);
+    if(i!==undefined){
+      const old=items[i];
+      if(old.calendar||old.imported||old.withdrawn||old.cutoff&&Date.parse(old.cutoff)<=now)continue;
+      if(Date.parse(old.start)!==Date.parse(e.start)||Date.parse(old.end)!==Date.parse(e.end)){
+        items[i]={...old,withdrawn:true};
+      }
+      continue;
+    }
+    seen.set(key,items.length);items.push(e);
+  }
+  return {...catalog,events:items};
+}

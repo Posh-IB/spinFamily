@@ -1,4 +1,4 @@
-import {available,bands,calendar,counties,label,localDay,matches,normalize,times} from './catalog.mjs';
+import {combine,available,bands,calendar,counties,label,localDay,matches,normalize,times} from './catalog.mjs';
 
 const read=async file=>{
   const res=await fetch(new URL(file,import.meta.url),{credentials:'same-origin',referrerPolicy:'no-referrer'});
@@ -25,7 +25,23 @@ function source(title,url){
   return a;
 }
 export async function mount(dialog,body){
-  const [catalog,atlas]=await Promise.all([read('events.json'),read('interests.json')]);
+  const [curated,atlas]=await Promise.all([read('events.json'),read('interests.json')]);
+  let catalog=curated, fetched=0, sources=0;
+  async function updateFeed(){
+    if(Date.now()-fetched<15*60000)return;
+    fetched=Date.now();
+    let feed;
+    try{
+      const res=await fetch('/api/local/events',{credentials:'omit',signal:AbortSignal.timeout(6000)});
+      if(res.ok)feed=await res.json();
+    }catch{}
+    if(!feed||!Object.values(feed.status??{}).some(x=>x.links)){
+      try{feed=await read('imported.json')}catch{}
+    }
+    catalog=combine(curated,feed,Date.now());
+    sources=catalog===curated?0:Object.values(feed.status??{}).filter(x=>x.links).length;
+    if(dialog.open)render();
+  }
   const domains=Object.keys(atlas);
   const providers=Object.values(catalog.providers);
   const ideaCount=Object.values(atlas).flat().length;
@@ -94,7 +110,7 @@ export async function mount(dialog,body){
     top.append(el('span',e?label(e.start):p.kind),el('span',p.county+', '+counties[p.county]));
     item.append(top,el('h3',e?e.title:p.name));
     if(e){
-      item.append(el('b',times(e)),el('p',e.place+' · '+p.name),el('strong',e.audience+' · '+(e.fee||'Check price')),el('p',e.info));
+      item.append(el('b',times(e)),el('p',e.place+' · '+p.name),el('strong',e.audience+' · '+(e.fee||'Check price')),el('p',(e.imported?'Calendar import · ':'')+e.info));
     }else{
       item.append(el('p',p.topics.map(i=>domains[i]).join(' · ')));
     }
@@ -178,6 +194,7 @@ export async function mount(dialog,body){
       directory?'Official calendars, classes and passes. Check dates and eligibility directly.':
       saved?'Picks stay in this tab until reload or an account change. Download a calendar file to keep a reminder.':
       'Times are Eastern. Confirm space with the organizer. Picks last until you reload or switch accounts.';
+    if(!directory&&!ideas)$('#localNote').textContent+=sources?' Updated from '+sources+' public calendar'+(sources===1?'':'s')+'.':' Showing reviewed listings.';
     grid.replaceChildren(...cards.slice(0,limit).map(make=>make()));
     if(!cards.length){
       const empty=el('article',null,'local-empty');
@@ -220,11 +237,13 @@ export async function mount(dialog,body){
   let timer;
   function update(){
     const now=Date.now();
+    if(dialog.open&&!document.hidden)void updateFeed();
     if(dialog.open && key(available(catalog,now),now)!==liveKey)render();
   }
   const refresh=()=>{
     render();
     clearInterval(timer);
+    void updateFeed();
     timer=setInterval(update,30000);
   };
   dialog.addEventListener('close',()=>clearInterval(timer));

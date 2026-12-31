@@ -23,6 +23,7 @@ const mime={'.mjs':'text/javascript','.js':'text/javascript','.html':'text/html'
           return route.abort();
         }
         const file=url.pathname==='/'?'index.html':url.pathname.slice(1);
+        if(file==='api/local/events'||file.endsWith('imported.json'))return route.fulfill({status:503,body:'offline'});
         if(file.startsWith('assets/local/')&&file.endsWith('.json'))reads.push(file);
         if(fail&&file.endsWith('events.json'))return route.fulfill({status:503,body:'offline'});
         if(file==='assets/plus-client.js')return route.fulfill({contentType:mime['.js'],body:''});
