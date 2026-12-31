@@ -1,0 +1,31 @@
+TAP version 13
+# (node:909) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: database guards stop legacy code completing or partially deleting superseded revisions
+not ok 1 - database guards stop legacy code completing or partially deleting superseded revisions
+  ---
+  duration_ms: 178.732573
+  type: 'test'
+  location: '<repo>/tests/rq06-rollback-guard-postgres.test.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: 'legacy complete of a superseded revision is refused'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 200
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<repo>/tests/rq06-rollback-guard-postgres.test.cjs:30:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10210.411305

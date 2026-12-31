@@ -1,0 +1,29 @@
+AssertionError [ERR_ASSERTION]: logout clears every planner surface
++ actual - expected
+
+  {
+    analytics: false,
++   cards: 3,
+-   cards: 0,
+    history: 0,
++   planB: 367,
+-   planB: 0,
+    results: false,
++   status: true,
++   swap: 1,
++   tonight: true,
+-   status: false,
+-   swap: 0,
+-   tonight: false,
+    tryDifferent: false,
+    undo: false
+  }
+
+    at <repo>/tests/browser-account-isolation.cjs:82:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Object],
+  expected: [Object],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}

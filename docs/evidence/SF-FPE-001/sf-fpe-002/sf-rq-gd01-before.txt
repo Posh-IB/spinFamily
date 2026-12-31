@@ -1,0 +1,2 @@
+SF-RQ-GD-01 failing first — UI at bd56f7e
+AssertionError [ERR_ASSERTION]: after future move: guest notice names Tuesday, Dec 22 — got: Plan kept for tonight. Guest selections are not saved; create a Free account or sign in to save future plans and completion history.

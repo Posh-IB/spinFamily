@@ -1,0 +1,44 @@
+TAP version 13
+# (node:553) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: GDR-009 activation → consent → collection → global disable → revoke → reactivation
+not ok 1 - GDR-009 activation → consent → collection → global disable → revoke → reactivation
+  ---
+  duration_ms: 395.21244
+  type: 'test'
+  location: '<repo>/tests/gdr009-consent-postgres.test.cjs:7:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        available: false,
+    +   enabled: false
+    -   enabled: true
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    enabled: true
+    available: false
+  actual:
+    enabled: false
+    available: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<repo>/tests/gdr009-consent-postgres.test.cjs:32:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10430.559029

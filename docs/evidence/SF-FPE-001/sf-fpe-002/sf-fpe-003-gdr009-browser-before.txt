@@ -1,0 +1,5 @@
+page.waitForFunction: Timeout 30000ms exceeded.
+    at <repo>/tests/browser-sf-fpe-003.cjs:124:14 {
+  log: [],
+  name: 'TimeoutError'
+}

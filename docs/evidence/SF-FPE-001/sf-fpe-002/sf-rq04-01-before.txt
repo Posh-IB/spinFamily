@@ -1,0 +1,12 @@
+AssertionError [ERR_ASSERTION]: Change time: Retry survives repeat confirm 1
+
+0 !== 1
+
+    at <repo>/tests/browser-sf-rq04-01.cjs:109:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

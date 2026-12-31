@@ -1,0 +1,7 @@
+SF-RQ-EC-01 failing first — handler at e01352b (no start-time guard)
+not ok 1 - PostgreSQL: future plans cannot be completed early (SF-RQ-EC-01)
+  error: |-
+  expected: 409
+  actual: 200
+# pass 0
+# fail 1

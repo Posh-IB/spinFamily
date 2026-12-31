@@ -1,0 +1,5 @@
+SF-RQ-02-01 failing first — client at c570959
+AssertionError [ERR_ASSERTION]: Create account + Enter must create the account
++ actual - expected
+  actual: [Array],
+  expected: [Array],
