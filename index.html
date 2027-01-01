@@ -219,6 +219,13 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
     .policy-links a,.about a{color:#10566a;font-weight:800;text-underline-offset:3px}
     .policy-links a{display:inline-flex;align-items:center;min-height:44px}
     .policy-links a:focus-visible,.about a:focus-visible{outline:3px solid #137680;outline-offset:3px}
+    #installLink{min-height:44px;border:0;background:none;color:#10566a;text-decoration:underline;text-underline-offset:3px;font-weight:800;cursor:pointer}
+    #installHelp{margin:auto;width:min(390px,calc(100% - 32px));padding:24px;border:none;border-radius:22px;background:#fffcf7;color:#103d53;box-shadow:var(--shadow)}
+    #installHelp::backdrop{background:rgba(16,61,83,.48)}
+    #installHelp h2{font-size:22px}
+    #installHelp p{font-size:15px;line-height:1.5;margin:12px 0}
+    #installHelp button{width:100%;min-height:44px;border:0;border-radius:24px;background:none;color:#10566a;cursor:pointer;font-weight:800}
+    #installHelp #installNow{background:#10566a;color:white;margin-top:6px}
     .app-footer{margin:18px 20px 0;padding:12px 0;border-top:1px solid #ead9c8;color:#4a6271}
     #plusAccountPanel .policy-links{justify-content:flex-start}
     .guide .card,.about .card{max-width:740px;margin-inline:auto;padding:clamp(18px,4vw,34px);width:calc(100% - 32px)}
@@ -399,6 +406,7 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
   </main>
   <footer class="app-footer policy-links">
     <span>SpinFamily by Rootlayer Software LLC</span>
+    <button type="button" id="installLink" aria-haspopup="dialog" hidden>Install app</button>
     <a href="https://spinfamilyapp.com/privacy">Privacy Policy</a><a href="https://spinfamilyapp.com/terms">Terms of Service</a>
   </footer>
 </div>
@@ -692,6 +700,61 @@ $('historyList').addEventListener('click',async event=>{
  }finally{button.disabled=false;}
 });$('activityForm').addEventListener('submit',addActivity);document.addEventListener('keydown',e=>{if(e.key==='Escape')$('results').classList.remove('open');});renderActivities();
 </script>
+<dialog id="installHelp" aria-labelledby="installTitle">
+  <h2 id="installTitle">Install SpinFamily</h2>
+  <p>Open the family planner right from your home screen.</p>
+  <div id="installSteps">
+    <p><strong>iPhone or iPad</strong><br>Open this page in Safari. Tap Share, then Add to Home Screen and Add.</p>
+    <p><strong>Android or computer</strong><br>In Chrome, open the ⋮ menu and choose Add to Home screen or Install SpinFamily.</p>
+  </div>
+  <button id="installNow" type="button" hidden>Install app</button>
+  <button id="installClose" type="button">Continue in browser</button>
+</dialog>
+<script>
+(() => {
+  const requested = location.hash === '#install';
+  // Keep home-screen bookmarks on the planner, including browsers that save the current URL.
+  if (requested) history.replaceState(history.state, '', location.pathname + location.search);
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) return;
+  const link = document.getElementById('installLink');
+  const help = document.getElementById('installHelp');
+  const install = document.getElementById('installNow');
+  const steps = document.getElementById('installSteps');
+  let pending;
+  link.hidden = false;
+  link.onclick = () => help.showModal();
+  document.getElementById('installClose').onclick = () => help.close();
+  window.addEventListener('beforeinstallprompt', event => {
+    if (help.open) event.preventDefault();
+    pending = event;
+    install.hidden = false;
+    steps.hidden = true;
+  });
+  install.onclick = async () => {
+    if (!pending) return;
+    const promptEvent = pending;
+    pending = null;
+    install.disabled = true;
+    try {
+      await promptEvent.prompt();
+      if ((await promptEvent.userChoice).outcome === 'accepted') help.close();
+    } catch {
+      // A browser may withdraw the prompt. Keep manual installation available.
+    } finally {
+      install.disabled = false;
+      install.hidden = !pending;
+      steps.hidden = !!pending;
+    }
+  };
+  window.addEventListener('appinstalled', () => {
+    pending = null;
+    link.hidden = true;
+    help.close();
+  });
+  if (requested) help.showModal();
+})();
+</script>
+
 <script type="module" src="assets/plus-client.js"></script>
 <dialog id="localEvents" aria-labelledby="eventsTitle">
   <header><div><small>GREATER CINCINNATI · OH / KY / IN</small><h2 id="eventsTitle">Local events</h2></div>
