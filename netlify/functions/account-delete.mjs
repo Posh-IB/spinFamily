@@ -1,4 +1,5 @@
-import {getUser,admin} from '@netlify/identity';
+import {admin} from '@netlify/identity';
+import {accountUser} from '../../server/device-session.mjs';
 import security from '../../lib/request-security.cjs';
 import policy from '../../lib/account-deletion.cjs';
 import {transaction} from '../../server/database.mjs';
@@ -7,7 +8,7 @@ export default async function handler(req){
  if(req.method!=='POST')return reply({error:'method_not_allowed'},405);
  if(!security.sameOriginMutation(req))return reply({error:'invalid_origin'},403);
  let user;
- try{user=await getUser();}catch{return reply({error:'authentication_unavailable'},503);}
+ try{user=await accountUser(req);}catch{return reply({error:'authentication_unavailable'},503);}
  if(!user?.id)return reply({error:'authentication_required'},401);
  if(!(req.headers.get('content-type')||'').startsWith('application/json'))return reply({error:'invalid_content_type'},415);
  if(Number(req.headers.get('content-length')||0)>128)return reply({error:'payload_too_large'},413);

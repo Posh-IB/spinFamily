@@ -1,10 +1,10 @@
-import {getUser} from '@netlify/identity';
+import {accountUser} from '../../server/device-session.mjs';
 import {transaction,environment} from '../../server/database.mjs';
 import policy from '../../lib/billing-policy.cjs';
 export default async function handler(req,context){
  const headers={'cache-control':'no-store'};
  try{
-  const user=await getUser();
+  const user=await accountUser(req);
   if(!user?.id)return Response.json({error:'authentication_required'},{status:401,headers});
   const env=environment(context);
   const configured=policy.validConfig(env)&&env.SPINFAMILY_CHECKOUT_ORIGIN===new URL(req.url).origin;

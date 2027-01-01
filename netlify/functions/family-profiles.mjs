@@ -1,4 +1,4 @@
-import {getUser} from '@netlify/identity';
+import {accountUser} from '../../server/device-session.mjs';
 import security from '../../lib/request-security.cjs';
 import policy from '../../lib/family-profiles.cjs';
 import {transaction} from '../../server/database.mjs';
@@ -7,7 +7,7 @@ export default async function handler(req){
  if(!['GET','POST'].includes(req.method))return reply({error:'method_not_allowed'},405);
  if(req.method==='POST'&&!security.sameOriginMutation(req))return reply({error:'invalid_origin'},403);
  let user;
- try{user=await getUser();}catch{return reply({error:'authentication_unavailable'},503);}
+ try{user=await accountUser(req);}catch{return reply({error:'authentication_unavailable'},503);}
  if(!user?.id)return reply({error:'authentication_required'},401);
  let change=null;
  if(req.method==='POST'){

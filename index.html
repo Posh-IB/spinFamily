@@ -207,6 +207,10 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
     .account-panel-heading button{border:1px solid #cdd8db;background:#fff;color:#17445a;border-radius:10px;padding:7px 12px;min-height:40px;font-weight:800;cursor:pointer}
     .account-panel-heading button:focus-visible{outline:3px solid #f58469;outline-offset:2px}
     #plusAccountPanel .add-form{max-width:480px}
+    #deviceChoice{margin:12px 0;padding:10px 12px;background:#eff9f6;border-radius:12px;color:#154c54}
+    #deviceChoice label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;min-height:44px;cursor:pointer}
+    #keepSignedIn{width:20px;height:20px;flex:none;accent-color:#147d86}
+    #deviceInfo{font-size:13px;line-height:1.4;margin:0 0 4px 30px}
     #plusAccountPanel button:disabled{opacity:.6;cursor:wait}
     #deleteAccountBox{margin-top:16px;border-top:1px solid #E2E8F0;padding-top:12px}
     #deleteAccountBox summary{cursor:pointer;font-weight:700;color:#9B2C2C}
@@ -254,6 +258,10 @@ body{color:var(--navy);background:linear-gradient(135deg,#fcdeca,#fef9ef 48%,#fa
   <section class="card" id="plusAccountPanel" aria-label="SpinFamily membership and account" hidden>
   <div class="account-panel-heading"><h3>Family account</h3><button type="button" id="accountClose" aria-label="Close account details">Close ×</button></div>
   <p id="plusAccountStatus" role="status" aria-live="polite">Checking account services…</p>
+  <div id="deviceChoice" hidden>
+    <label><input id="keepSignedIn" type="checkbox" autocomplete="off" aria-describedby="deviceInfo">Keep me signed in on this device</label>
+    <p id="deviceInfo" role="status">Up to 30 days. Use only on a private device.</p>
+  </div>
   <form id="plusAuthForm" class="add-form">
     <input id="plusEmail" type="email" autocomplete="email" required placeholder="Email address" aria-label="Email address">
     <input id="plusPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Password" aria-label="Password">

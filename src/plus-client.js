@@ -1,4 +1,5 @@
 import './tomorrow-client.js';
+import {device} from './device-session.js';
 import './family-profiles.js';
 import { signup, login, logout, getUser, handleAuthCallback, getSettings, oauthLogin } from '@netlify/identity';
 
@@ -31,6 +32,7 @@ function message(value) { status.textContent = value; }
 // so the submit role moves to "Create free account" in signup mode.
 function authMode(mode){
   const signup=mode==='signup'&&signupAllowed;
+  device.setMode(signup);
   signUp.type=signup?'submit':'button';signIn.type=signup?'button':'submit';
   password.setAttribute('autocomplete',signup?'new-password':'current-password');
 }
@@ -87,7 +89,8 @@ function updateControls() {
   deleteBox.hidden = !activeUser || sessionUncertain || logoutBusy;
   deleteButton.disabled = deleteBusy || authBusy || logoutBusy;
   byId('activityForm').hidden = !isPlus;
-  signOut.disabled=logoutBusy||authBusy;
+  device.lock(logoutBusy||authBusy||deleteBusy||sessionUncertain);
+  signOut.disabled=logoutBusy||authBusy||device.busy;
   membershipText.textContent=logoutBusy?'Signing out…':sessionUncertain?'Session could not be verified':!authenticated?'Guest · Progress is not saved':isPlus?'Plus household · Progress saved':'Free household · Progress saved';
   openSignIn.hidden=false;
   openSignIn.textContent=authenticated?'Account':'Sign in';
@@ -103,9 +106,9 @@ async function api(path,options={}) {
   if(!response.ok)throw new Error(data.error||'Request failed');
   return data;
 }
-async function refresh() {
+async function refresh(restored=null) {
   const epoch=++generation;
-  const user=await getUser();
+  const user=restored||await getUser();
   if(epoch!==generation)return;
   activeUser=user;sessionUncertain=false;
   window.spinFamilyProfiles?.activate(Boolean(activeUser));
@@ -157,8 +160,12 @@ async function authorize(action) {
       message('Account request submitted. If confirmation is required, check your email before signing in.');
       return;
     }
-    await login(address,secret);
+    const signedIn=await login(address,secret);
     password.value='';
+    if(device.selected){
+      if(await device.remember(signedIn))return;
+      await refresh();return;
+    }
     await refresh();
     accountPanel(false);
   }catch(error){
@@ -176,6 +183,18 @@ authForm.addEventListener('submit',event=>{
     (event.submitter==null&&signUp.type==='submit'));
   authorize(create?'signup':'login');
 });
+device.onChange(async()=>{
+  if(!activeUser||device.busy||logoutBusy||authBusy||deleteBusy)return;
+  if(device.active){
+    if(!confirm('Turn off saved sign-in and sign out on this device?')){byId('keepSignedIn').checked=true;return;}
+    signOut.click();return;
+  }
+  if(device.selected){
+    authBusy=true;updateControls();
+    try{await device.remember(activeUser);}
+    finally{authBusy=false;updateControls();}
+  }
+});
 signOut.addEventListener('click',async()=>{
   if(logoutBusy||authBusy)return;
   const epoch=++generation;
@@ -183,7 +202,13 @@ signOut.addEventListener('click',async()=>{
   window.spinFamilyProfiles?.activate(false);
   resetActivities();updateControls();message('Signing out…');
   try{
+    if(device.active){
+      try{await device.forget();}
+      catch{message('Could not sign out. Check your connection and retry.');}
+      return;
+    }
     await logout();
+    device.reset();
     if(epoch!==generation)return;
     activeUser=null;sessionUncertain=false;
     message('Signed out. Guest mode is available, or sign in to save progress.');
@@ -220,7 +245,7 @@ deleteButton.addEventListener('click',async()=>{
     return;
   }
   ++generation;
-  try{await logout();}catch{}
+  try{if(device.active)await device.forget(true);else await logout();}catch{}
   activeUser=null;sessionUncertain=false;isPlus=false;checkoutReady=false;portalReady=false;
   window.spinFamilyProfiles?.activate(false);resetActivities();
   deleteConfirm.value='';deleteBox.open=false;deleteBusy=false;updateControls();
@@ -329,9 +354,13 @@ window.spinFamilyPlus={
       if(!enabled||provider==='email')continue;
       const button=document.createElement('button');button.type='button';
       button.textContent='Continue with '+(provider==='google'?'Google':provider);
-      button.addEventListener('click',()=>oauthLogin(provider));authForm.append(button);
+      button.addEventListener('click',()=>{device.oauth();oauthLogin(provider);});authForm.append(button);
     }
-    await handleAuthCallback();await refresh();
+    const callback=await handleAuthCallback();
+    const restored=await device.start(callback);
+    device.enable();
+    if(device.active&&!restored)return;
+    await refresh(restored);
   }
   catch{activeUser=null;isPlus=false;resetActivities();updateControls();
     message('Account services are temporarily unavailable. Free activities still work.');}

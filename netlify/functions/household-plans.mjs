@@ -1,4 +1,4 @@
-import {getUser} from '@netlify/identity';
+import {accountUser} from '../../server/device-session.mjs';
 import security from '../../lib/request-security.cjs';
 import historyPolicy from '../../lib/plan-history.cjs';
 import paging from '../../lib/history-cursor.cjs';
@@ -29,7 +29,7 @@ export default async function handler(req){
  if(!['GET','POST'].includes(req.method))return fail('method_not_allowed',405);
  if(req.method==='POST'&&!security.sameOriginMutation(req))return fail('invalid_origin',403);
  let user;
- try{user=await getUser();}catch{return fail('authentication_unavailable',503);}
+ try{user=await accountUser(req);}catch{return fail('authentication_unavailable',503);}
  if(!user?.id)return fail('authentication_required',401);
  let data;
  let cursor=null;

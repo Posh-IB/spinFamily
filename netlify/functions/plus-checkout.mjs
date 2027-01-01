@@ -1,5 +1,5 @@
 import security from '../../lib/request-security.cjs';
-import { getUser } from '@netlify/identity';
+import {accountUser} from '../../server/device-session.mjs';
 import Stripe from 'stripe';
 import policy from '../../lib/billing-policy.cjs';
 import {transaction,environment} from '../../server/database.mjs';
@@ -8,7 +8,7 @@ export default async function handler(req,context){
  if(req.method!=='POST')return respond({error:'method_not_allowed'},405);
  if(!security.sameOriginMutation(req))return respond({error:'invalid_origin'},403);
  let user;
- try{user=await getUser();}catch{return respond({error:'authentication_unavailable'},503);}
+ try{user=await accountUser(req);}catch{return respond({error:'authentication_unavailable'},503);}
  if(!user?.id)return respond({error:'authentication_required'},401);
  const env=environment(context),origin=env.SPINFAMILY_CHECKOUT_ORIGIN;
  if(!policy.validConfig(env)||!/^https:\/\/[^/]+$/.test(origin||'')||new URL(req.url).origin!==origin)

@@ -1,4 +1,4 @@
-import {getUser} from '@netlify/identity';
+import {accountUser} from '../../server/device-session.mjs';
 import security from '../../lib/request-security.cjs';
 import contract from '../../lib/recommendation-contract.cjs';
 import customPlanning from '../../lib/custom-planning.cjs';
@@ -13,7 +13,7 @@ export default async function handler(req,context){
  if(req.method==='POST'&&!security.sameOriginMutation(req))return fail('invalid_origin',403);
  // This controlled candidate cannot enable the new service in production.
  if(context?.deploy?.context==='production')return fail('personalization_unavailable',503);
- let user;try{user=await getUser();}catch{return fail('authentication_unavailable',503);}
+ let user;try{user=await accountUser(req);}catch{return fail('authentication_unavailable',503);}
  if(!user?.id)return fail('authentication_required',401);
  let options={};
  if(req.method==='POST'){
