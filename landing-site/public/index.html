@@ -16,12 +16,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="manifest" href="icons/site.webmanifest">
 <script>
 /* Old Netlify Identity email links (confirm, invite, recovery, email change, OAuth return) were addressed to
    spinfamilyapp.com. The app now lives at app.spinfamilyapp.com, so hand those tokens straight to it. */
-(function(){var h=location.hash||'';if(/(^|[#&])(confirmation_token|invite_token|recovery_token|email_change_token|access_token|error_description)=/.test(h)){location.replace('https://app.spinfamilyapp.com/'+h);}})();
+(function(){var h=location.hash||'';if(/(^|[#&])(confirmation_token|invite_token|recovery_token|email_change_token|access_token|error_description)=/.test(h)){location.replace('https://app.spinfamilyapp.com/'+h);return;}
+  // Rescue home-screen launches from the former pilot manifest.
+  if (navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) location.replace('https://app.spinfamilyapp.com/');
+})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,7 +87,8 @@ section{padding:88px 0}
 .hero h1 em{font-style:normal;color:var(--accent-text)}
 .hero .lede{margin-top:20px;max-width:34ch;color:#375368}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.hero .note{margin-top:18px;font-size:14px;color:var(--muted)}
+.hero .install-link{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:var(--spin);font-weight:800;text-underline-offset:4px}
+.hero .note{margin-top:0;font-size:14px;color:var(--muted)}
 .hero-art{position:relative;min-height:520px}
 .screen{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:#fff}
 .hero-art .s1{position:absolute;width:78%;left:0;top:20px;transform:rotate(-2.5deg);z-index:2}
@@ -279,6 +281,7 @@ footer small{color:var(--muted);display:block;margin-top:8px}
           Try a spin
         </a>
       </div>
+      <a class="install-link" href="https://app.spinfamilyapp.com/#install" data-track="install_app">Install app</a>
       <p class="note">For working parents and guardians of kids under 10. Spinning is free.</p>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -549,6 +552,7 @@ footer small{color:var(--muted);display:block;margin-top:8px}
     </div>
     <nav aria-label="Footer">
       <a href="https://app.spinfamilyapp.com/" data-track="open_app">Open the app</a>
+      <a href="https://app.spinfamilyapp.com/#install" data-track="install_app">Install app</a>
       <a href="#how">How it works</a>
       <a href="#plans">Plans</a>
       <a href="#pilot">Family pilot</a>
